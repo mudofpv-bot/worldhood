@@ -1,5 +1,5 @@
 import './mobile-controls.css';
-import {createTouchInput,thumbSteering} from './mobile-input.js';
+import {createTouchInput} from './mobile-input.js';
 
 const arrow=(direction)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${direction==='up'?'M12 19V5m-6 6 6-6 6 6':direction==='down'?'M12 5v14m-6-6 6 6 6-6':direction==='left'?'M19 12H5m6-6-6 6 6 6':'M5 12h14m-6-6 6 6-6 6'}"/></svg>`;
 const menuIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>';
@@ -7,10 +7,10 @@ const menuIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 1
 export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},actions={},notify=()=>{},doc=document,win=window}){
  const controls=doc.getElementById('touch-controls'),aux=doc.getElementById('touch-aux');
  const input=createTouchInput(keys),captures=new Map(),listeners=new win.AbortController();
- let state={started:false,paused:false,mapOpen:false,busted:false,mode:'car',speed:0},steering='thumb',afterClose=null,backdropPointer=null,neutral=null,motionSeen=false,motionTimer=null,disposed=false;
+ let state={started:false,paused:false,mapOpen:false,busted:false,mode:'car',speed:0},steering='thumb',afterClose=null,backdropPointer=null,neutral=null,motionSeen=false,motionTimer=null,disposed=false,stickX=0,stickY=0;
  const on=(target,type,handler,options={})=>target.addEventListener(type,handler,{...options,signal:listeners.signal});
  const touch=()=>doc.body.classList.contains('touch'),allowed=()=>touch()&&state.started&&!state.paused&&!state.mapOpen&&!state.busted&&!menu.open&&canPlay();
- controls.innerHTML=`<div class="mobile-steering"><div id="touch-steer" class="mobile-steer" role="slider" tabindex="0" aria-label="Steer. Drag left or right; release to straighten." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-orientation="horizontal"><span class="mobile-steer-track"></span><span class="mobile-steer-arrow left">${arrow('left')}</span><span class="mobile-steer-arrow right">${arrow('right')}</span><span class="mobile-steer-thumb"><i></i><i></i><i></i></span><span class="mobile-steer-label">Steer</span></div><div class="mobile-steer-buttons" hidden><button type="button" data-key="ArrowLeft" aria-label="Steer left">${arrow('left')}</button><button type="button" data-key="ArrowRight" aria-label="Steer right">${arrow('right')}</button></div><span class="mobile-tilt-hint" hidden>Tilt to steer</span></div><div class="mobile-pedals"><button id="touch-brake" class="mobile-pedal" type="button" data-key="ArrowDown" aria-label="Brake, then reverse">${arrow('down')}<span>Brake<small>Reverse</small></span></button><button id="touch-go" class="mobile-pedal mobile-go" type="button" data-key="ArrowUp" aria-label="Accelerate">${arrow('up')}<span>Go</span></button></div>`;
+ controls.innerHTML=`<div class="mobile-steering"><div id="touch-steer" class="mobile-steer" role="slider" tabindex="0" aria-label="Analog steering joystick. Drag in any direction; release to return to centre." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-orientation="horizontal"><span class="mobile-stick-ring"></span><span class="mobile-stick-cross"></span><span class="mobile-steer-thumb"><i></i><i></i><i></i></span></div><div class="mobile-steer-buttons" hidden><button type="button" data-key="ArrowLeft" aria-label="Steer left">${arrow('left')}</button><button type="button" data-key="ArrowRight" aria-label="Steer right">${arrow('right')}</button></div><span class="mobile-tilt-hint" hidden>Tilt to steer</span></div><div class="mobile-pedals"><button id="touch-brake" class="mobile-pedal" type="button" data-key="ArrowDown" aria-label="Brake, then reverse">${arrow('down')}<span>Brake<small>Reverse</small></span></button><button id="touch-go" class="mobile-pedal mobile-go" type="button" data-key="ArrowUp" aria-label="Accelerate">${arrow('up')}<span>Go</span></button></div>`;
  aux.innerHTML=`<button id="touch-menu" type="button" aria-label="Open game menu" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false">${menuIcon}<span>Menu</span></button>`;
  const pad=doc.getElementById('touch-steer'),menuButton=doc.getElementById('touch-menu'),pedals=[...controls.querySelectorAll('[data-key]')],steerButtons=controls.querySelector('.mobile-steer-buttons'),tiltHint=controls.querySelector('.mobile-tilt-hint');
  const menu=doc.createElement('dialog');menu.id='mobile-menu';menu.setAttribute('aria-labelledby','mobile-menu-title');
@@ -19,14 +19,17 @@ export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},
  doc.body.classList.add('mobile-controls-ready');
  const note=doc.getElementById('mobile-steering-note');
  function paintSteering(value=keys.tilt||0){
-  pad.style.setProperty('--steer-offset',`${-value*Math.max(1,(pad.clientWidth-52)/2)}px`);
+  const radius=Math.max(1,Math.min(pad.clientWidth,pad.clientHeight)/2-27);
+  const x=steering==='thumb'?stickX:-value*radius;
+  const y=steering==='thumb'?stickY:0;
+  pad.style.setProperty('--stick-x',`${x}px`);pad.style.setProperty('--stick-y',`${y}px`);
   pad.setAttribute('aria-valuenow',String(Math.round(-value*100)));
   pad.setAttribute('aria-valuetext',value===0?'Straight':`${Math.round(Math.abs(value)*100)}% ${value>0?'left':'right'}`);
  }
  function refreshPressed(){for(const b of pedals)b.classList.toggle('pressed',input.held(b.dataset.key));pad.classList.toggle('pressed',input.steering!==null&&steering==='thumb');paintSteering();}
  function release(){
   const changed=input.size>0||keys.tilt||captures.size;
-  input.clear();keys.tilt=0;neutral=null;
+  input.clear();keys.tilt=0;stickX=0;stickY=0;neutral=null;
   const held=[...captures];captures.clear();for(const [id,element] of held){try{if(element.hasPointerCapture(id))element.releasePointerCapture(id);}catch{/* A cancelled OS gesture may have already released it. */}}
   if(changed)refreshPressed();
  }
@@ -40,7 +43,7 @@ export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},
   on(b,'blur',()=>{input.release(`key:${b.dataset.key}`);refreshPressed();});
   on(b,'contextmenu',e=>e.preventDefault());
  }
- function steerAt(e){const box=pad.getBoundingClientRect();if(input.steer(e.pointerId,thumbSteering(e.clientX,box.left,box.width)))refreshPressed();}
+ function steerAt(e){const box=pad.getBoundingClientRect(),radius=Math.max(1,Math.min(box.width,box.height)/2-27),cx=box.left+box.width/2,cy=box.top+box.height/2,dx=e.clientX-cx,dy=e.clientY-cy,length=Math.hypot(dx,dy),scale=length>radius?radius/length:1;stickX=dx*scale;stickY=dy*scale;const value=Math.max(-1,Math.min(1,-stickX/radius));if(input.steer(e.pointerId,value))refreshPressed();}
  on(pad,'pointerdown',e=>{if(!allowed()||e.button>0||steering!=='thumb')return;e.preventDefault();if(input.steering!==null)return;steerAt(e);capture(e,pad);});
  on(pad,'pointermove',e=>{if(input.steering!==e.pointerId)return;if(!allowed()){release();return;}e.preventDefault();steerAt(e);});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])on(pad,type,end);
@@ -80,7 +83,7 @@ export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},
   else closeMenu(action);
  });
  function applySteering(mode){
-  release();steering=mode;controls.dataset.steering=mode;pad.hidden=mode!=='thumb';steerButtons.hidden=mode!=='buttons';tiltHint.hidden=mode!=='tilt';
+  release();steering=mode;stickX=0;stickY=0;controls.dataset.steering=mode;pad.hidden=mode!=='thumb';steerButtons.hidden=mode!=='buttons';tiltHint.hidden=mode!=='tilt';
   for(const b of menu.querySelectorAll('[data-steering]'))b.setAttribute('aria-pressed',String(b.dataset.steering===mode));
   note.textContent=mode==='thumb'?'Slide left or right for gentle turns. Release to straighten.':mode==='buttons'?'Hold left or right to steer. Release to straighten.':'Hold your phone comfortably when you resume. Tilt gently left or right to steer.';
  }
