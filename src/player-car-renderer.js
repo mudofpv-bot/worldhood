@@ -23,7 +23,7 @@ export function createPlayerCarRenderer(scene){
  signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
  const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
  const sg=signCanvas.getContext('2d');sg.fillStyle='#f7f5ec';sg.fillRect(0,0,512,128);sg.fillStyle='#153b62';sg.fillRect(0,0,512,14);sg.fillRect(0,114,512,14);
- sg.fillStyle='#173c63';sg.font='bold 54px Arial';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('AUTOESCUELA',256,66);
+ sg.fillStyle='#173c63';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 58px Arial';sg.fillText('BUENDIA',256,53);sg.font='bold 22px Arial';sg.fillText('AUTOESCUELA',256,91);
  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.76,.17),new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide}));
  signFace.position.y=.006;signFace.rotation.x=-Math.PI/2;signFace.position.z=.136;roofSign.add(signFace);
