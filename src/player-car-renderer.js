@@ -49,8 +49,17 @@ export function createPlayerCarRenderer(scene){
   const byName=new Map();for(const m of body.children)if(m.isMesh)byName.set(m.material.name,m.material);
   for(const name of FINISHES)if(!byName.has(name))byName.set(name,finishMaterial()); // merged into the palette mesh below (consolidateCar)
   const groups=new Map();gltf.scene.updateMatrixWorld(true);
-  gltf.scene.traverse(o=>{if(!o.isMesh)return;const name=(o.material?.name||'').replace(/\.\d+$/,'');const mat=byName.get(name);if(!mat)return;
-   const g=o.geometry.clone().applyMatrix4(o.matrixWorld);for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
+  // The downloaded Prelude GLB uses its own material labels and dimensions. Fit its body to the
+  // existing player-car frame so physics, camera, wheel pivots and collision footprint stay unchanged.
+  const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sourceSize=sourceBox.getSize(new THREE.Vector3()),sourceCentre=sourceBox.getCenter(new THREE.Vector3());
+  const fit=new THREE.Matrix4().makeScale(1.81/Math.max(.001,sourceSize.x),1.44/Math.max(.001,sourceSize.y),4.60/Math.max(.001,sourceSize.z));
+  const target=new THREE.Matrix4().makeTranslation(0,.91,0);fit.premultiply(target).multiply(new THREE.Matrix4().makeTranslation(-sourceCentre.x,-sourceCentre.y,-sourceCentre.z));
+  const materialMap={Body:'paint',BlackGlass:'glass',Glass:'glass',Black:'black',Metal:'chrome',FrontLigts:'head',FrontLights:'head',RearLights:'tail',Orange:'tail'};
+  gltf.scene.traverse(o=>{if(!o.isMesh)return;const raw=(o.material?.name||'').replace(/\.\d+$/,'');const name=materialMap[raw]||raw;
+   // Keep the existing animated wheel assemblies. The GLB's wheel meshes would otherwise sit on top of them.
+   if(raw==='Tire'||raw==='Wheel'||o.name.startsWith('Cylinder.004'))return;
+   const mat=byName.get(name);if(!mat)return;
+   const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,o.matrixWorld));for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
    if(!groups.has(name))groups.set(name,[]);groups.get(name).push(g.index?g.toNonIndexed():g);});
   if(!groups.has('paint'))return false;
   for(const m of [...body.children]){body.remove(m);m.geometry.dispose();}
