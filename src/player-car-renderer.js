@@ -16,6 +16,28 @@ export function createPlayerCarRenderer(scene){
  // Terrain pitch/roll are measured in the car's frame, then turned by heading.
  active.rotation.order='YXZ';
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
+ // Spanish driving-school roof sign: reflective blue L panel with red PRACTICAS band.
+ // The same sign is visible from both sides of the car and stays attached to the roof.
+ const roofSign=new THREE.Group();roofSign.name='BuenDia AUTOESCUELA L PRACTICAS roof sign';roofSign.position.set(0,1.58,0);
+ const signBody=new THREE.Mesh(new THREE.BoxGeometry(.64,.62,.16),new THREE.MeshStandardMaterial({color:'#f4f2e9',roughness:.48,metalness:.06}));
+ signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
+ let signMaterial;
+ if(typeof document!=='undefined'&&document.createElement){
+  const signCanvas=document.createElement('canvas');signCanvas.width=320;signCanvas.height=400;
+  const sg=signCanvas.getContext('2d');
+  sg.fillStyle='#1557a6';sg.fillRect(0,0,320,286);
+  // Reflective white L, matching the Spanish learner-driver sign.
+  sg.fillStyle='#f6f5e9';sg.fillRect(83,42,52,194);sg.fillRect(83,184,158,52);
+  // White reflective lower band and red PRACTICAS lettering.
+  sg.fillStyle='#f4f1e7';sg.fillRect(0,286,320,114);
+  sg.fillStyle='#c52b32';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 47px Arial';sg.fillText('PRACTICAS',160,345);
+  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+  signMaterial=new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide});
+ }else signMaterial=new THREE.MeshBasicMaterial({color:'#1557a6',side:THREE.DoubleSide});
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.61,.59),signMaterial);
+ signFace.position.y=.006;signFace.rotation.x=-Math.PI/2;signFace.position.z=.081;roofSign.add(signFace);
+ const reverseFace=signFace.clone();reverseFace.position.z=-.081;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
+ starter.add(roofSign);
  const build=(model,owned=false)=>{
   const shared=new Set();model.traverse(m=>{if(m.isMesh)shared.add(m.geometry);});
   if(copenhagenStyle())consolidateCar(model); // Copenhagen: 7 meshes instead of 20: glass, trim and lamps in one, each wheel in one (car-finishes.js)
@@ -49,8 +71,17 @@ export function createPlayerCarRenderer(scene){
   const byName=new Map();for(const m of body.children)if(m.isMesh)byName.set(m.material.name,m.material);
   for(const name of FINISHES)if(!byName.has(name))byName.set(name,finishMaterial()); // merged into the palette mesh below (consolidateCar)
   const groups=new Map();gltf.scene.updateMatrixWorld(true);
-  gltf.scene.traverse(o=>{if(!o.isMesh)return;const name=(o.material?.name||'').replace(/\.\d+$/,'');const mat=byName.get(name);if(!mat)return;
-   const g=o.geometry.clone().applyMatrix4(o.matrixWorld);for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
+  // The downloaded Prelude GLB uses its own material labels and dimensions. Fit its body to the
+  // existing player-car frame so physics, camera, wheel pivots and collision footprint stay unchanged.
+  const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sourceSize=sourceBox.getSize(new THREE.Vector3()),sourceCentre=sourceBox.getCenter(new THREE.Vector3());
+  const fit=new THREE.Matrix4().makeScale(1.81/Math.max(.001,sourceSize.x),1.44/Math.max(.001,sourceSize.y),4.60/Math.max(.001,sourceSize.z));
+  const target=new THREE.Matrix4().makeTranslation(0,.91,0);fit.premultiply(target).multiply(new THREE.Matrix4().makeTranslation(-sourceCentre.x,-sourceCentre.y,-sourceCentre.z));
+  const materialMap={Body:'paint',BlackGlass:'glass',Glass:'glass',Black:'black',Metal:'chrome',FrontLigts:'head',FrontLights:'head',RearLights:'tail',Orange:'tail'};
+  gltf.scene.traverse(o=>{if(!o.isMesh)return;const raw=(o.material?.name||'').replace(/\.\d+$/,'');const name=materialMap[raw]||raw;
+   // Keep the existing animated wheel assemblies. The GLB's wheel meshes would otherwise sit on top of them.
+   if(raw==='Tire'||raw==='Wheel'||o.name.startsWith('Cylinder.004'))return;
+   const mat=byName.get(name);if(!mat)return;
+   const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,o.matrixWorld));for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
    if(!groups.has(name))groups.set(name,[]);groups.get(name).push(g.index?g.toNonIndexed():g);});
   if(!groups.has('paint'))return false;
   for(const m of [...body.children]){body.remove(m);m.geometry.dispose();}
