@@ -21,16 +21,19 @@ export function createPlayerCarRenderer(scene){
  const roofSign=new THREE.Group();roofSign.name='BuenDia AUTOESCUELA L PRACTICAS roof sign';roofSign.position.set(0,1.58,0);
  const signBody=new THREE.Mesh(new THREE.BoxGeometry(.64,.62,.16),new THREE.MeshStandardMaterial({color:'#f4f2e9',roughness:.48,metalness:.06}));
  signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
- const signCanvas=document.createElement('canvas');signCanvas.width=320;signCanvas.height=400;
- const sg=signCanvas.getContext('2d');
- sg.fillStyle='#1557a6';sg.fillRect(0,0,320,286);
- // Reflective white L, matching the Spanish learner-driver sign.
- sg.fillStyle='#f6f5e9';sg.fillRect(83,42,52,194);sg.fillRect(83,184,158,52);
- // White reflective lower band and red PRACTICAS lettering.
- sg.fillStyle='#f4f1e7';sg.fillRect(0,286,320,114);
- sg.fillStyle='#c52b32';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 47px Arial';sg.fillText('PRACTICAS',160,345);
- const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
- const signMaterial=new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide});
+ let signMaterial;
+ if(typeof document!=='undefined'&&document.createElement){
+  const signCanvas=document.createElement('canvas');signCanvas.width=320;signCanvas.height=400;
+  const sg=signCanvas.getContext('2d');
+  sg.fillStyle='#1557a6';sg.fillRect(0,0,320,286);
+  // Reflective white L, matching the Spanish learner-driver sign.
+  sg.fillStyle='#f6f5e9';sg.fillRect(83,42,52,194);sg.fillRect(83,184,158,52);
+  // White reflective lower band and red PRACTICAS lettering.
+  sg.fillStyle='#f4f1e7';sg.fillRect(0,286,320,114);
+  sg.fillStyle='#c52b32';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 47px Arial';sg.fillText('PRACTICAS',160,345);
+  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+  signMaterial=new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide});
+ }else signMaterial=new THREE.MeshBasicMaterial({color:'#1557a6',side:THREE.DoubleSide});
  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.61,.59),signMaterial);
  signFace.position.y=.006;signFace.rotation.x=-Math.PI/2;signFace.position.z=.081;roofSign.add(signFace);
  const reverseFace=signFace.clone();reverseFace.position.z=-.081;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
