@@ -16,17 +16,24 @@ export function createPlayerCarRenderer(scene){
  // Terrain pitch/roll are measured in the car's frame, then turned by heading.
  active.rotation.order='YXZ';
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
- // Móstoles driving-school roof sign: lightweight procedural geometry, attached to the player car
- // so it remains visible from the chase camera and follows body movement.
- const roofSign=new THREE.Group();roofSign.name='Autoescuela roof sign';roofSign.position.set(0,1.56,0);
- const signBody=new THREE.Mesh(new THREE.BoxGeometry(.78,.19,.27),new THREE.MeshStandardMaterial({color:'#f4f2e9',roughness:.48,metalness:.08}));
+ // Spanish driving-school roof sign: reflective blue L panel with red PRACTICAS band.
+ // The same sign is visible from both sides of the car and stays attached to the roof.
+ const roofSign=new THREE.Group();roofSign.name='BuenDia AUTOESCUELA L PRACTICAS roof sign';roofSign.position.set(0,1.58,0);
+ const signBody=new THREE.Mesh(new THREE.BoxGeometry(.64,.62,.16),new THREE.MeshStandardMaterial({color:'#f4f2e9',roughness:.48,metalness:.06}));
  signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
- const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
- const sg=signCanvas.getContext('2d');sg.fillStyle='#f7f5ec';sg.fillRect(0,0,512,128);sg.fillStyle='#153b62';sg.fillRect(0,0,512,14);sg.fillRect(0,114,512,14);
- sg.fillStyle='#173c63';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 58px Arial';sg.fillText('BUENDIA',256,53);sg.font='bold 22px Arial';sg.fillText('AUTOESCUELA',256,91);
+ const signCanvas=document.createElement('canvas');signCanvas.width=320;signCanvas.height=400;
+ const sg=signCanvas.getContext('2d');
+ sg.fillStyle='#1557a6';sg.fillRect(0,0,320,286);
+ // Reflective white L, matching the Spanish learner-driver sign.
+ sg.fillStyle='#f6f5e9';sg.fillRect(83,42,52,194);sg.fillRect(83,184,158,52);
+ // White reflective lower band and red PRACTICAS lettering.
+ sg.fillStyle='#f4f1e7';sg.fillRect(0,286,320,114);
+ sg.fillStyle='#c52b32';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 47px Arial';sg.fillText('PRACTICAS',160,345);
  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.76,.17),new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide}));
- signFace.position.y=.006;signFace.rotation.x=-Math.PI/2;signFace.position.z=.136;roofSign.add(signFace);
+ const signMaterial=new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide});
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.61,.59),signMaterial);
+ signFace.position.y=.006;signFace.rotation.x=-Math.PI/2;signFace.position.z=.081;roofSign.add(signFace);
+ const reverseFace=signFace.clone();reverseFace.position.z=-.081;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
   const shared=new Set();model.traverse(m=>{if(m.isMesh)shared.add(m.geometry);});
