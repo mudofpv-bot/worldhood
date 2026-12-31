@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "mostoles",
+  "name": "Móstoles",
+  "country": "España",
+  "origin": [
+    -3.85372,
+    40.31807
+  ],
+  "radiusMetres": 1100,
+  "maintainers": [
+    "mudofpv-bot"
+  ],
+  "status": "draft",
+  "note": "GTA – Móstoles 1.1. Primera zona piloto en Villafontana, centrada en Avenida de Carlos V y Calle Versalles. El punto de inicio se ajusta a la vía transitable OSM más cercana. Las anchuras y sentidos deben revisarse después de generar los datos y contrastarse con el terreno real.",
+  "starts": [
+    {
+      "name": "Avenida de Carlos V – Calle Versalles",
+      "at": [
+        -3.85372,
+        40.31807
+      ],
+      "heading": 0,
+      "district": "Villafontana",
+      "street": "Avenida de Carlos V"
+    }
+  ],
+  "defaultStart": "Avenida de Carlos V – Calle Versalles",
+  "police": {
+    "label": "POLICÍA",
+    "emergency": "112",
+    "siren": "hi-lo",
+    "car": {
+      "body": "#f4f4f1",
+      "band": "#1c3477",
+      "accent": "#f0c928",
+      "lettering": "#17264b",
+      "bar": "#203b88"
+    },
+    "lights": [
+      "#1f5cff",
+      "#1f5cff"
+    ],
+    "uniform": {
+      "jacket": "#182b50",
+      "trousers": "#17223a",
+      "vest": "#e8d92c",
+      "reflective": "#dce1e4"
+    }
+  },
+  "source": {
+    "geocoder": "Centro aproximado de Avenida de Carlos V, Móstoles; validar inicio tras el ajuste a la red vial",
+    "displayName": "Avenida de Carlos V / Calle Versalles, Móstoles, Madrid, España"
+  },
+  "overpass": {
+    "timeout": 300,
+    "attempts": 8,
+    "backoffSeconds": 12,
+    "transitBatch": 25,
+    "transitTypes": [
+      "bus"
+    ]
+  }
+}
