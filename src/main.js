@@ -215,9 +215,6 @@ const focus=new THREE.Vector3(0,0,85);
 // thousands of times a frame: the same result for the one to four arguments it is used with, without the garbage.
 {const native=Math.hypot;Math.hypot=function hypot(a,b,c,d){if(d!==undefined)return native(a,b,c,d);if(c!==undefined)return Math.sqrt(a*a+b*b+c*c);if(b!==undefined)return Math.sqrt(a*a+b*b);return a===undefined?0:Math.abs(a);};}
 const renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
-// Mobile WebGL drivers can expose a broken KHR_parallel_shader_compile readiness path inside Three.js.
-// Use synchronous compilation on mobile/low-end devices; it avoids the internal program.isReady crash.
-async function compileShadersSafe(objects,camera,lights){try{renderer.compile(objects,camera,lights);return true;}catch(error){console.warn('Shader precompile skipped:',error);return false;}}
 // Instanced batches with nothing in them (no pedestrians on foot near the player, no trams, empty LOD levels:
 // ~50 at Nyhavn) still went through program and uniform setup every frame, in the main and shadow passes.
 {const direct=renderer.renderBufferDirect;renderer.renderBufferDirect=function(cam,sc,geometry,material,object,group){if(object.isInstancedMesh&&object.count===0)return;return direct.call(this,cam,sc,geometry,material,object,group);};}
@@ -746,9 +743,9 @@ async function detailTile(group){
 // Detail batches compile before they join the tile: the opaque variant and the dithering one the chase-camera fade
 // switches to (building-batches.js), so neither stalls a frame later.
 async function compileBatches(obj,meshes){
- await compileShadersSafe(obj,camera,lightScene()).catch(()=>{});
+ await renderer.compileAsync(obj,camera,lightScene()).catch(()=>{});
  for(const m of meshes){m.material.userData.dither=true;m.material.needsUpdate=true;}
- try{await compileShadersSafe(obj,camera,lightScene());}catch{}finally{for(const m of meshes){m.material.userData.dither=false;m.material.needsUpdate=true;}}
+ try{await renderer.compileAsync(obj,camera,lightScene());}catch{}finally{for(const m of meshes){m.material.userData.dither=false;m.material.needsUpdate=true;}}
 }
 // Draw calls are what costs on Windows (each one goes through ANGLE/D3D11): a busy Nyhavn frame issued
 // 1,600 of them, a third for the shadow map. Moving things (traffic, buses, people, cyclists, boats) and
@@ -770,9 +767,9 @@ function trimDraws(now){
 // Both versions are compiled when a building arrives, so the first fade no longer stalls a frame.
 async function compileBoth(obj){
  const mats=new Set();obj.traverse(o=>{if(o.material&&!o.material.transparent&&o.userData.occlusion)mats.add(o.material);});
- await compileShadersSafe(obj,camera,lightScene()).catch(()=>{});
+ await renderer.compileAsync(obj,camera,lightScene()).catch(()=>{});
  if(!mats.size)return;for(const m of mats){m.transparent=true;m.needsUpdate=true;}
- try{await compileShadersSafe(obj,camera,lightScene());}catch{}finally{for(const m of mats){m.transparent=false;m.needsUpdate=true;}}
+ try{await renderer.compileAsync(obj,camera,lightScene());}catch{}finally{for(const m of mats){m.transparent=false;m.needsUpdate=true;}}
 }
 let lightProxy=null,lightsAt=0;
 function lightScene(){const now=performance.now();if(!lightProxy||now-lightsAt>5000){const lights=[];scene.traverse(o=>{if(o.isLight)lights.push(o);});lightProxy??=Object.create(scene);const shown=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true;};lightProxy.traverseVisible=cb=>{for(const l of lights)if(shown(l))cb(l);};lightsAt=now;}return lightProxy;}
@@ -1349,7 +1346,7 @@ requestAnimationFrame(frame);
 async function boot(){
  try{
    try{registerCities((await json('/cities/index.json')).cities);}catch{} // community-built cities
-   city=useCity(selectCity(location.search));setCityStyle(city);if(city.id==='mostoles'){playerCars.upgradeBody('/models/honda-prelude-4.glb').then(ok=>{if(!ok)console.warn('Honda Prelude GLB loaded but no paint meshes were found.');}).catch(e=>console.warn('Honda Prelude body:',e.message));}if(copenhagenStyle()){configureTileLod();look.set(look.name,{instant:true});setBattery(false);document.body.classList.add('no-battery','city-copenhagen');for(const el of document.querySelectorAll('.cph-only'))el.hidden=false;loadGroundTextures();for(const m of [ground.material,surfaceMaterial]){m.defines={...m.defines,SCANNED_GROUND:''};m.needsUpdate=true;}}if(city.scenery!=='helsinki')for(const m of [ground.material,surfaceMaterial]){m.defines={...m.defines,NO_PORT_YARD:''};m.needsUpdate=true;}if(city.id==='copenhagen'){surfaceMaterial.defines={...surfaceMaterial.defines,ASPHALT_CYCLE_TRACKS:''};surfaceMaterial.needsUpdate=true;}if(city.era===1760){playerCars.headlights=false; /* the coach: no electric beams */surfaceMaterial.defines={...surfaceMaterial.defines,DIRT_ROADS:''};surfaceMaterial.needsUpdate=true;ground.material.defines={...ground.material.defines,DIRT_GROUND:''};ground.material.needsUpdate=true;}if(city.era===1760)for(const id of HIDE_1760)placeHidden.add(id);if(city.id==='copenhagen'){ground.material.defines={...ground.material.defines,URBAN_GROUND:''};ground.material.needsUpdate=true;} /* unmapped ground in the city is paving, not grass: parks and lawns are mapped */ // Helsinki's lower port yard cut-out
+   city=useCity(selectCity(location.search));setCityStyle(city);if(copenhagenStyle()){configureTileLod();look.set(look.name,{instant:true});setBattery(false);document.body.classList.add('no-battery','city-copenhagen');for(const el of document.querySelectorAll('.cph-only'))el.hidden=false;loadGroundTextures();for(const m of [ground.material,surfaceMaterial]){m.defines={...m.defines,SCANNED_GROUND:''};m.needsUpdate=true;}}if(city.scenery!=='helsinki')for(const m of [ground.material,surfaceMaterial]){m.defines={...m.defines,NO_PORT_YARD:''};m.needsUpdate=true;}if(city.id==='copenhagen'){surfaceMaterial.defines={...surfaceMaterial.defines,ASPHALT_CYCLE_TRACKS:''};surfaceMaterial.needsUpdate=true;}if(city.era===1760){playerCars.headlights=false; /* the coach: no electric beams */surfaceMaterial.defines={...surfaceMaterial.defines,DIRT_ROADS:''};surfaceMaterial.needsUpdate=true;ground.material.defines={...ground.material.defines,DIRT_GROUND:''};ground.material.needsUpdate=true;}if(city.era===1760)for(const id of HIDE_1760)placeHidden.add(id);if(city.id==='copenhagen'){ground.material.defines={...ground.material.defines,URBAN_GROUND:''};ground.material.needsUpdate=true;} /* unmapped ground in the city is paving, not grass: parks and lawns are mapped */ // Helsinki's lower port yard cut-out
    if(city.id==='copenhagen'){STARTER_VISUALS.bike={kind:'ladcykel',color:'#26302b'};if(new URLSearchParams(location.search).get('car')!=='classic'){playerCars.upgradeBody('/models/player-car.glb').catch(e=>console.warn('Player car body:',e.message));vehicleBodies=loadVehicleBodies().catch(e=>{console.warn('Vehicle bodies:',e.message);return 0;});loadColouredModel('/models/bikes/ladcykel-box.glb').then(setLadcykelBox);}}if(blenderModels()){ // Blender models: all requests start now, in parallel with the city data, and are awaited where used
     const today=city.era!==1760;
     blenderLoads={boats:loadColouredModels('/models/boats/',today?['sail','motor','wooden','tour','havnebus']:['ship','schooner','amphion','frigate','galleon']),
@@ -1649,7 +1646,7 @@ async function boot(){
    transitQueue.splice(0).forEach(addTransit);mobility.attachTrams(tramSim);mobility.attachBuses(buses.simulation);buses.reset(car,tramSim.obstacles);mobility.externalBodies=transitBodies();mobility.reset(car);
    // Shader programs compile now, behind the loading screen (in parallel where the GPU offers it), instead of
    // stalling frames the first time each material comes into view while driving. Capped so a slow GPU still starts.
-   progress(98,'Warming up shaders');{const shown=[];scene.traverse(o=>{if(!o.visible){o.visible=true;shown.push(o);}}); /* hidden things too (night lamps, rain, far versions): compiled now, not mid-drive */await Promise.race([compileShadersSafe(scene,camera).catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);for(const o of shown)o.visible=false;}
+   progress(98,'Warming up shaders');{const shown=[];scene.traverse(o=>{if(!o.visible){o.visible=true;shown.push(o);}}); /* hidden things too (night lamps, rain, far versions): compiled now, not mid-drive */await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);for(const o of shown)o.visible=false;}
    progress(100,'Ready');
    ready=true;carGroup.visible=true;marker.visible=true;loadingScreen.ready(startPoint.name);
    if(CINEMATIC)setTimeout(()=>{start();camera.layers.disable(1);let steerFrom=null;cinematic=createCinematic({ground:(x,z)=>{const g=groundAt(x,z);if(!inWaterPolygons(data.water,x,z))return g;const w=waterAt(x,z)??seaLevel();return w!==null&&w>g?w:g;}, /* over water: heights from the surface, not the bed */setCamera:p=>{inspectionCamera=p;},loaded:()=>!loadingTiles.size&&!uploads.size&&!peopleLoading&&!bakesPending(), /* the people baked before a shot plays: a bake mid-shot is a hitch */era:city.era,shots:pickShots(city.era,location.search),roads:()=>mobility?.roads,cars:()=>cineObstacles(car),clear:(x,z)=>!world?.buildings?.at(x,z),
