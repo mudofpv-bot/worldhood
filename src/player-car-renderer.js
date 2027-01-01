@@ -86,13 +86,20 @@ export function createPlayerCarRenderer(scene){
   // The downloaded Prelude GLB uses its own material labels and dimensions. Fit its body to the
   // existing player-car frame so physics, camera, wheel pivots and collision footprint stay unchanged.
   const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sourceSize=sourceBox.getSize(new THREE.Vector3()),sourceCentre=sourceBox.getCenter(new THREE.Vector3());
-  const fit=new THREE.Matrix4().makeScale(1.81/Math.max(.001,sourceSize.x),1.44/Math.max(.001,sourceSize.y),4.60/Math.max(.001,sourceSize.z));
-  const target=new THREE.Matrix4().makeTranslation(0,.91,0);fit.premultiply(target).multiply(new THREE.Matrix4().makeTranslation(-sourceCentre.x,-sourceCentre.y,-sourceCentre.z));
+  // This asset is Z-up with its nose along negative Y. Convert it to the game's Y-up,
+  // nose-towards-negative-Z frame, then fit width/height/length to the existing sedan envelope.
+  const sx=1.81/Math.max(.001,sourceSize.x),sy=1.44/Math.max(.001,sourceSize.z),sz=4.60/Math.max(.001,sourceSize.y);
+  const fit=new THREE.Matrix4().set(
+   -sx,0,0,sx*sourceCentre.x,
+   0,0,sy,.91-sy*sourceCentre.z,
+   0,sz,0,-sz*sourceCentre.y,
+   0,0,0,1
+  );
   const materialMap={Body:'paint',BlackGlass:'glass',Glass:'glass',Black:'black',Metal:'chrome',FrontLigts:'head',FrontLights:'head',RearLights:'tail',Orange:'tail'};
   gltf.scene.traverse(o=>{if(!o.isMesh)return;const raw=(o.material?.name||'').replace(/\.\d+$/,'');const name=materialMap[raw]||raw;
    // Keep the existing animated wheel assemblies. The GLB's wheel meshes would otherwise sit on top of them.
    if(raw==='Tire'||raw==='Wheel'||o.name.startsWith('Cylinder.004'))return;
-   const mat=byName.get(name);if(!mat)return;
+   const mat=byName.get(name);if(!mat)return;if(name==='paint')mat.color.set('#f5f5f0');
    const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,o.matrixWorld));for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
    if(!groups.has(name))groups.set(name,[]);groups.get(name).push(g.index?g.toNonIndexed():g);});
   if(!groups.has('paint'))return false;
