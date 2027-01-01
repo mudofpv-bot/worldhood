@@ -50,7 +50,7 @@ test('look blends toward the target and drives sky, lights, fog and weather unif
  assert.ok(dir.distanceTo(new THREE.Vector3(...LOOKS.golden.sunOffset).normalize())<1e-6,'light follows the preset sun');
  assert.ok(sky.uniforms.uSunDir.value.distanceTo(dir)<1e-6,'sky dome sun follows the light');
  assert.equal(look.cycle().name,'whitenight');
- let changed=null;look.onChange((n,label)=>{changed=[n,label];});look.cycle();assert.deepEqual(changed,['overcast','Overcast']);
+ let changed=null;look.onChange((n,label)=>{changed=[n,label];});look.cycle();assert.deepEqual(changed,['overcast','Nublado']);
  assert.throws(()=>look.set('snow'));
  look.dispose();assert.ok(!scene.children.includes(look.rain));
 });
