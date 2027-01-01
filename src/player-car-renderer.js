@@ -129,7 +129,7 @@ export function createPlayerCarRenderer(scene){
     if(sourceGeometry.index)geometry.setIndex(sourceGeometry.index.array.slice(group.start,group.start+group.count));
     else {const pos=sourceGeometry.attributes.position;const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
     if(finish==='paint')material.color.set('#f5f5f0');
-    const mesh=new THREE.Mesh(geometry,material);mesh.name='Prelude '+finish;mesh.userData.finish=finish;mesh.castShadow=mesh.receiveShadow=true;body.add(mesh);replacementMeshes.push(mesh);
+    const mesh=new THREE.Mesh(geometry,material);mesh.name='Prelude '+finish;mesh.userData.finish=finish;mesh.castShadow=mesh.receiveShadow=true;replacementMeshes.push(mesh);
    }
    sourceGeometry.dispose();
   }
