@@ -60,3 +60,10 @@ test('quality governor steps down CPU-bound frames too, starting with the draw-c
  for(let i=0;i<3000;i++)g.update(1/60,{atMin:false,smoothed:40,cpuBound:true});assert.deepEqual(done,['lod'],'GPU extras stay while the CPU is the limit');
  for(let i=0;i<3000;i++)g.update(1/60,{atMin:true,smoothed:40});assert.deepEqual(done,['lod','ao','bloom','msaa']);assert.equal(g.level,4);
 });
+
+test('adaptive quality clamps invalid and out-of-range device settings safely',()=>{
+ const q=createAdaptiveResolution({max:99,min:-5,target:NaN,relax:Infinity,step:99,downCooldown:NaN,upAfter:0,retryAfter:-1});
+ assert.equal(q.scale,3);assert.equal(q.atMin,false);
+ for(let i=0;i<120;i++)q.update(40,1/30);
+ assert.ok(q.scale>=.5&&q.scale<=3);
+});
