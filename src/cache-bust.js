@@ -12,8 +12,35 @@ function version(url){
  const key=parts[0]==='cities'&&parts.length>3?parts.slice(0,3).join('/')+'/':parts[0]==='data'&&parts.length>2?parts.slice(0,2).join('/')+'/':p;
  return HASHES[key]||BUILD;
 }
+function withVersion(url,originalPath){
+ if(DATA.test(originalPath)&&BUILD!=='dev')url.searchParams.set('v',version(originalPath));
+ return url;
+}
 globalThis.fetch=(input,init)=>{
- if(typeof input==='string'&&LOCAL.test(input)&&BASE!=='/')input=BASE.replace(/\/$/,'')+input;
- if(typeof input==='string'&&DATA.test(input)&&BUILD!=='dev')input+=(input.includes('?')?'&':'?')+'v='+version(input);
+ // Three.js FileLoader passes a Request object to fetch in current releases. Rewriting
+ // only string URLs leaves those requests at the domain root on GitHub project pages.
+ if(typeof input==='string'){
+  if(!LOCAL.test(input))return native(input,init);
+  const originalPath=input.split('?')[0];
+  const url=new URL(input,globalThis.location?.href||'http://localhost/');
+  if(BASE!=='/')url.pathname=BASE.replace(/\/$/,'')+url.pathname;
+  withVersion(url,originalPath);
+  return native(url.href,init);
+ }
+ if(typeof Request!=='undefined'&&input instanceof Request){
+  const url=new URL(input.url);
+  if(url.origin!==globalThis.location?.origin||!LOCAL.test(url.pathname))return native(input,init);
+  const originalPath=url.pathname;
+  if(BASE!=='/')url.pathname=BASE.replace(/\/$/,'')+url.pathname;
+  withVersion(url,originalPath);
+  return native(new Request(url.href,input),init);
+ }
+ if(typeof URL!=='undefined'&&input instanceof URL){
+  if(!LOCAL.test(input.pathname))return native(input,init);
+  const originalPath=input.pathname,url=new URL(input.href);
+  if(BASE!=='/')url.pathname=BASE.replace(/\/$/,'')+url.pathname;
+  withVersion(url,originalPath);
+  return native(url,init);
+ }
  return native(input,init);
 };
