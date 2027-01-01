@@ -22,7 +22,7 @@
  body.mobile-controls-ready #touch-controls .mobile-steer{position:relative;display:block;width:var(--mobile-pad);height:var(--mobile-pad);overflow:hidden;cursor:grab;opacity:0;background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:opacity .12s ease-out}
  .mobile-steer-ring{position:absolute;inset:7px;border:2px solid #fff9;border-radius:50%;background:#1115;box-shadow:inset 0 0 0 7px #ffffff12;opacity:0;transition:opacity .12s ease-out}
  #touch-controls svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
- .mobile-steer-thumb{position:absolute;left:50%;top:50%;width:43px;height:43px;border-radius:50%;background:#f8f5eeef;border:2px solid #fff;box-shadow:0 2px 8px #0007;display:flex;align-items:center;justify-content:center;gap:3px;transform:translate(calc(-50% + var(--steer-offset,0px)),-50%);transition:transform .1s ease-out}
+ .mobile-steer-thumb{position:absolute;left:50%;top:50%;width:43px;height:43px;border-radius:50%;background:#f8f5eeef;border:2px solid #fff;box-shadow:0 2px 8px #0007;display:flex;align-items:center;justify-content:center;gap:3px;transform:translate(calc(-50% + var(--steer-offset-x,0px)),calc(-50% + var(--steer-offset-y,0px)));transition:transform .1s ease-out}
  .mobile-steer-thumb i{width:2px;height:13px;border-radius:1px;background:#555}
  .mobile-steer-thumb{opacity:0;transition:opacity .12s ease-out}
  .mobile-steer.pressed{opacity:1;background:#111b!important;border-color:#fff9!important;box-shadow:0 2px 8px #0006!important}
