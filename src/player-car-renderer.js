@@ -18,7 +18,7 @@ export function createPlayerCarRenderer(scene){
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
  // Low-profile flared green roof board, based on the supplied Spanish "L prácticas" sign.
  // Both long sides carry the same refined BuenDia silkscreen; the blue learner panel stays at the right.
- const roofSign=new THREE.Group();roofSign.name='BuenDia green AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.91,0);
+ const roofSign=new THREE.Group();roofSign.name='BuenDia black AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.91,0);
  const boardW=1.52,boardH=.38,boardD=.48;
  const boardShape=new THREE.Shape();
  boardShape.moveTo(-boardW/2,-boardH/2);
@@ -28,17 +28,17 @@ export function createPlayerCarRenderer(scene){
  boardShape.lineTo(-boardW*.32,boardH/2);
  boardShape.quadraticCurveTo(-boardW*.41,boardH/2,-boardW*.43,boardH*.30);
  boardShape.closePath();
- const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#174c35',roughness:.28,metalness:.1,clearcoat:1,clearcoatRoughness:.22}));
+ const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#101214',roughness:.3,metalness:.08,clearcoat:.65,clearcoatRoughness:.24}));
  boardBody.position.z=-boardD/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody);
  // A slim darker-green lower lip gives the sign the broad, flared foot of a real roof board.
- const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW+.035,.035,boardD+.025),new THREE.MeshPhysicalMaterial({color:'#0d3927',roughness:.34,metalness:.08,clearcoat:.55}));
+ const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW+.035,.035,boardD+.025),new THREE.MeshPhysicalMaterial({color:'#080a0b',roughness:.36,metalness:.06,clearcoat:.45}));
  lowerLip.position.y=-boardH*.43;lowerLip.castShadow=true;roofSign.add(lowerLip);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
   const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=420;
   const sg=signCanvas.getContext('2d');
   // Opaque green silk-screen panel keeps the brand legible on mobile GPUs.
-  sg.fillStyle='#174c35';sg.fillRect(0,0,1800,420);
+  sg.fillStyle='#101214';sg.fillRect(0,0,1800,420);
   sg.strokeStyle='rgba(246,244,226,.86)';sg.lineWidth=5;sg.strokeRect(18,18,1764,384);
   sg.strokeStyle='rgba(218,181,103,.9)';sg.lineWidth=2;sg.strokeRect(29,29,1742,362);
   sg.textAlign='center';sg.textBaseline='middle';
@@ -53,7 +53,7 @@ export function createPlayerCarRenderer(scene){
   sg.fillStyle='#c92e32';sg.font='bold 45px Arial, sans-serif';sg.fillText('PRÁCTICAS',1610,338);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:false,side:THREE.DoubleSide,toneMapped:false});
- }else signMaterial=new THREE.MeshBasicMaterial({color:'#174c35',side:THREE.DoubleSide,toneMapped:false});
+ }else signMaterial=new THREE.MeshBasicMaterial({color:'#101214',side:THREE.DoubleSide,toneMapped:false});
  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.47,.34),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
  const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.014;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
