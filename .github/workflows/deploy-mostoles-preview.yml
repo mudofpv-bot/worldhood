@@ -8,6 +8,7 @@ on:
     paths:
       - "src/**"
       - "public/cities/**"
+      - "public/manifest.webmanifest"
       - "index.html"
       - "package.json"
       - "package-lock.json"
