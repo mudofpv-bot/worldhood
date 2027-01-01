@@ -1,25 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#172b3d"/><stop offset="1" stop-color="#0b121a"/></linearGradient>
- <linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ff9b24"/><stop offset="1" stop-color="#ed5b12"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172b3b"/><stop offset="1" stop-color="#071018"/></linearGradient>
+ <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb13b"/><stop offset="1" stop-color="#e65319"/></linearGradient>
+ <linearGradient id="car" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#bfcbd2"/></linearGradient>
+ <clipPath id="round"><rect x="18" y="18" width="476" height="476" rx="112"/></clipPath>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<path d="M0 344L512 290V512H0Z" fill="#27333d"/>
-<path d="M0 420L512 366" stroke="#f4c85a" stroke-width="8" stroke-dasharray="30 25" opacity=".9"/>
-<g fill="#c66b43" stroke="#8c492f" stroke-width="5">
- <path d="M25 260V165h85v108H25zM125 246V126h90v132h-90zM395 236V145h92v102h-92z"/>
+<g clip-path="url(#round)">
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <circle cx="382" cy="115" r="92" fill="url(#sun)" opacity=".96"/>
+ <path d="M0 278 68 220 112 248 166 173 213 220 265 150 318 215 360 184 422 237 512 177V512H0Z" fill="#263e4d"/>
+ <path d="M0 326 74 280 126 304 180 250 224 286 277 232 330 282 388 244 512 310V512H0Z" fill="#142b39"/>
+ <g fill="#e9a04c" opacity=".92">
+  <path d="M45 245h45v82H45zM98 216h49v111H98zM157 257h43v70h-43zM211 204h53v123h-53zM274 248h42v79h-42zM329 220h54v107h-54zM392 258h49v69h-49z"/>
+ </g>
+ <path d="M0 361Q135 327 256 357T512 349V512H0Z" fill="#0b151d"/>
+ <path d="M-20 435Q130 354 270 390T540 365" fill="none" stroke="#f36a24" stroke-width="24" opacity=".95"/>
+ <path d="M-20 435Q130 354 270 390T540 365" fill="none" stroke="#ffd28a" stroke-width="4" stroke-dasharray="18 18"/>
+ <g transform="translate(67 290)">
+  <path d="M28 105 44 66Q53 44 79 38L132 25Q153 20 174 38L207 68 245 75Q261 79 267 97L272 124H14L17 113Q19 107 28 105Z" fill="url(#car)" stroke="#071018" stroke-width="8" stroke-linejoin="round"/>
+  <path d="m83 43 48-12q18-4 32 8l28 28H68Z" fill="#24475a" stroke="#071018" stroke-width="6" stroke-linejoin="round"/>
+  <path d="m176 69 22-1 35 8-2 17h-55Z" fill="#24475a" stroke="#071018" stroke-width="5"/>
+  <path d="M17 98h247" stroke="#ef6a25" stroke-width="12"/>
+  <circle cx="70" cy="125" r="24" fill="#101820" stroke="#c6d0d5" stroke-width="9"/>
+  <circle cx="222" cy="125" r="24" fill="#101820" stroke="#c6d0d5" stroke-width="9"/>
+  <path d="M22 84h27M244 88h17" stroke="#fff4d5" stroke-width="8" stroke-linecap="round"/>
+ </g>
+ <text x="256" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="46" letter-spacing="3" fill="#fff">GTA</text>
+ <text x="256" y="125" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="36" letter-spacing="1" fill="#ff9a37">MÓSTOLES</text>
 </g>
-<g fill="#f3c59a"><path d="M43 185h13v17H43zm28 0h13v17H71zm28 0h7v17h-7zm-57 43h13v17H43zm28 0h13v17H71zm28 0h7v17h-7zm44-77h13v17h-13zm28 0h13v17h-13zm28 0h7v17h-7z"/></g>
-<path d="M270 333l-23-150 27-4 26 154zM320 333l32-172 24 6-27 166zM369 333l-2-190h24l5 190z" fill="#a34f31"/>
-<rect x="274" y="324" width="128" height="26" rx="6" fill="#e7e2d3"/><text x="338" y="343" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="900" fill="#202830">MÓSTOLES</text>
-<g transform="translate(40 302)">
- <path d="M0 67l20-42Q31 3 62 3h174q27 0 42 23l24 41v80H0z" fill="#f7f7f2" stroke="#111a22" stroke-width="9"/>
- <path d="M45 18h61v47H23zM119 17h103q19 0 31 19l17 29H119z" fill="#17394f"/>
- <path d="M9 83h278" stroke="#e85c22" stroke-width="11"/>
- <rect x="120" y="91" width="115" height="25" rx="4" fill="#f7f7f2"/><text x="177" y="109" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="900" fill="#17212b">BUENDIA</text>
- <circle cx="64" cy="145" r="25" fill="#080d12"/><circle cx="64" cy="145" r="11" fill="#aebbc2"/><circle cx="253" cy="145" r="25" fill="#080d12"/><circle cx="253" cy="145" r="11" fill="#aebbc2"/>
-</g>
-<rect x="26" y="24" width="460" height="138" rx="22" fill="#0b1119" stroke="#f0f0e9" stroke-width="5"/>
-<text x="256" y="101" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="94" font-weight="1000" fill="#fff" stroke="#080b10" stroke-width="9" paint-order="stroke">GTA</text>
-<text x="256" y="148" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="47" font-style="italic" font-weight="900" fill="url(#orange)" stroke="#080b10" stroke-width="6" paint-order="stroke">MÓSTOLES</text>
+<rect x="18" y="18" width="476" height="476" rx="112" fill="none" stroke="#ff8b38" stroke-width="12"/>
 </svg>
