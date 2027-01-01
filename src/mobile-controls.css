@@ -80,7 +80,7 @@
 
  /* GTA mobile HUD: minimap high left, steering touch-zone low left,
     instruments centred, and pedals clear on the lower right. */
- body.mobile-controls-ready.driving #app .dashboard{position:static;display:block;inset:auto;height:0;width:0;overflow:visible}
+ body.mobile-controls-ready.driving #app .dashboard{position:absolute;display:block;inset:0;width:auto;height:auto;transform:none;overflow:visible;pointer-events:none;z-index:24}
  body.mobile-controls-ready.driving #app .dashboard .minimap-card{
   display:block!important;position:absolute;left:var(--mobile-left);top:calc(var(--mobile-top) + 66px);
   width:96px;height:96px;min-width:96px;flex:none;padding:0;overflow:hidden;
@@ -92,9 +92,9 @@
  body.mobile-controls-ready.driving #app .dashboard .journey,
  body.mobile-controls-ready.driving #app .dashboard .controls-hint{display:none!important}
  body.mobile-controls-ready.driving #app .dashboard .speedometer{
-  position:absolute;left:50%;right:auto;bottom:calc(var(--mobile-bottom) + 4px);
-  transform:translateX(-50%);width:76px;height:58px;min-width:0;flex:none;margin:0!important;
-  padding:4px 3px;background:#102321ed;color:#f4f3e9;border:1px solid #afc4b83a;border-radius:9px;
+  position:absolute;left:auto;right:calc(var(--mobile-right) + 2px);bottom:calc(var(--mobile-bottom) + var(--mobile-pedal) + 14px);
+  transform:none;width:150px;height:72px;min-width:0;flex:none;margin:0!important;
+  padding:5px 8px;background:#102321ed;color:#f4f3e9;border:1px solid #afc4b83a;border-radius:12px;
   display:block;z-index:26;pointer-events:none
  }
  body.mobile-controls-ready.driving #app .dashboard .speedometer .speed-dial{width:100%;height:100%;aspect-ratio:auto}
@@ -112,8 +112,8 @@
  body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed .mobile-steer-thumb{opacity:1}
  body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed .mobile-steer-thumb{background:#f8f5eeef}
  body.mobile-controls-ready.driving #touch-controls .mobile-pedals{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;margin-left:auto}
- body.mobile-controls-ready.driving #touch-controls .mobile-pedal{width:var(--mobile-pedal);height:var(--mobile-pedal);flex:0 0 var(--mobile-pedal);background:#111b;border:2px solid #fff9;border-radius:50%;display:grid;place-items:center}
- body.mobile-controls-ready.driving #touch-controls .mobile-pedal svg{width:48px;height:48px}
+ body.mobile-controls-ready.driving #touch-controls .mobile-pedal{width:clamp(78px,21vw,92px);height:clamp(78px,21vw,92px);flex:0 0 clamp(78px,21vw,92px);background:#0002;border:4px solid #111;border-radius:50%;box-shadow:0 1px 3px #fff8,inset 0 0 0 2px #ffffff35;display:grid;place-items:center;padding:8px}
+ body.mobile-controls-ready.driving #touch-controls .mobile-pedal svg{width:100%;height:100%;max-width:62px;max-height:62px}
 
 }
 @media(pointer:coarse) and (max-width:355px){
