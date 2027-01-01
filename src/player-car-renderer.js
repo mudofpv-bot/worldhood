@@ -16,27 +16,28 @@ export function createPlayerCarRenderer(scene){
  // Terrain pitch/roll are measured in the car's frame, then turned by heading.
  active.rotation.order='YXZ';
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
- // Wide BuenDia driving-school roof sign: almost the full roof width,
- // with the learner L panel on the right, visible from front and rear.
- const roofSign=new THREE.Group();roofSign.name='BuenDia AUTOESCUELA roof sign with learner L';roofSign.position.set(0,1.56,0);
- const signBody=new THREE.Mesh(new THREE.BoxGeometry(1.56,.38,.22),new THREE.MeshStandardMaterial({color:'#f4f2e9',roughness:.4,metalness:.08}));
+ // Raised, rear-readable driving-school roof board. The camera follows behind
+ // the car, so the main face is deliberately on the +Z (rear) side.
+ const roofSign=new THREE.Group();roofSign.name='BuenDia AUTOESCUELA roof sign with learner L';roofSign.position.set(0,1.91,0);
+ const signBody=new THREE.Mesh(new THREE.BoxGeometry(1.68,.48,.13),new THREE.MeshStandardMaterial({color:'#f4f2e9',roughness:.4,metalness:.08}));
  signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
-  const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;
+  const signCanvas=document.createElement('canvas');signCanvas.width=1200;signCanvas.height=340;
   const sg=signCanvas.getContext('2d');
-  sg.fillStyle='#153b55';sg.fillRect(0,0,1024,256);
-  sg.fillStyle='#f8f5e9';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 92px Arial';
-  sg.fillText('AUTOESCUELA BUENDIA',470,128);
-  sg.fillStyle='#f8f5e9';sg.fillRect(858,18,148,220);
-  sg.fillStyle='#178443';sg.fillRect(868,28,128,200);
-  sg.fillStyle='#fff';sg.font='bold 174px Arial';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('L',932,128);
+  sg.fillStyle='#153b55';sg.fillRect(0,0,1200,340);
+  sg.strokeStyle='#f8f5e9';sg.lineWidth=12;sg.strokeRect(7,7,1186,326);
+  sg.fillStyle='#f8f5e9';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 100px Arial';
+  sg.fillText('AUTOESCUELA BUENDIA',530,170);
+  sg.fillStyle='#f8f5e9';sg.fillRect(1000,18,182,304);
+  sg.fillStyle='#178443';sg.fillRect(1012,30,158,280);
+  sg.fillStyle='#fff';sg.font='bold 235px Arial';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('L',1091,170);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#153b55',side:THREE.DoubleSide});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.52,.34),signMaterial);
- signFace.position.set(0,0,.112);roofSign.add(signFace);
- const reverseFace=signFace.clone();reverseFace.position.z=-.112;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.64,.44),signMaterial);
+ signFace.position.set(0,0,.071);roofSign.add(signFace);
+ const reverseFace=signFace.clone();reverseFace.position.z=-.071;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
   const shared=new Set();model.traverse(m=>{if(m.isMesh)shared.add(m.geometry);});
