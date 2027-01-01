@@ -16,28 +16,25 @@ export function createPlayerCarRenderer(scene){
  // Terrain pitch/roll are measured in the car's frame, then turned by heading.
  active.rotation.order='YXZ';
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
- // Compact roof sign kept within the vehicle roof width. White board,
- // two stacked black text lines and the green learner L panel on the right.
- const roofSign=new THREE.Group();roofSign.name='BuenDia AUTOESCUELA roof sign with learner L';roofSign.position.set(0,1.91,0);
- const signBody=new THREE.Mesh(new THREE.BoxGeometry(1.24,.46,.13),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.4,metalness:.04}));
- signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
+ // Rounded, aerodynamic BuenDia roof sign inspired by Spanish learner-car boards.
+ const roofSign=new THREE.Group();roofSign.name='Rounded BuenDia AUTOESCUELA roof sign with learner L';roofSign.position.set(0,1.91,0);
+ const signShape=new THREE.Shape(),sw=1.20,sh=.40,sr=.12;
+ signShape.moveTo(-sw/2+sr,-sh/2);signShape.lineTo(sw/2-sr,-sh/2);signShape.quadraticCurveTo(sw/2,-sh/2,sw/2,-sh/2+sr);signShape.lineTo(sw/2,sh/2-sr);signShape.quadraticCurveTo(sw/2,sh/2,sw/2-sr,sh/2);signShape.lineTo(-sw/2+sr,sh/2);signShape.quadraticCurveTo(-sw/2,sh/2,-sw/2,sh/2-sr);signShape.lineTo(-sw/2,-sh/2+sr);signShape.quadraticCurveTo(-sw/2,-sh/2,-sw/2+sr,-sh/2);
+ const signBody=new THREE.Mesh(new THREE.ExtrudeGeometry(signShape,{depth:.10,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.018}),new THREE.MeshStandardMaterial({color:'#f8f8f3',roughness:.42,metalness:.03}));
+ signBody.position.z=-.05;signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
   const signCanvas=document.createElement('canvas');signCanvas.width=1000;signCanvas.height=360;
-  const sg=signCanvas.getContext('2d');
-  sg.fillStyle='#ffffff';sg.fillRect(0,0,1000,360);
-  sg.strokeStyle='#222222';sg.lineWidth=10;sg.strokeRect(5,5,990,350);
-  sg.fillStyle='#111111';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 92px Arial';
-  sg.fillText('AUTOESCUELA',445,105);
-  sg.font='bold 112px Arial';sg.fillText('BUENDÍA',445,248);
-  sg.fillStyle='#178443';sg.fillRect(805,18,177,324);
-  sg.strokeStyle='#ffffff';sg.lineWidth=8;sg.strokeRect(812,25,163,310);
-  sg.fillStyle='#ffffff';sg.font='bold 250px Arial';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('L',893,180);
+  const sg=signCanvas.getContext('2d');sg.clearRect(0,0,1000,360);
+  sg.fillStyle='#111111';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 92px Arial';sg.fillText('AUTOESCUELA',425,105);
+  sg.font='bold 112px Arial';sg.fillText('BUENDÍA',425,248);
+  sg.fillStyle='#123f8a';sg.fillRect(805,18,177,324);sg.strokeStyle='#ffffff';sg.lineWidth=8;sg.strokeRect(812,25,163,310);
+  sg.fillStyle='#ffffff';sg.font='bold 218px Arial';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('L',893,126);
+  sg.fillStyle='#e33c31';sg.font='bold 40px Arial';sg.fillText('PRÁCTICAS',893,276);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
-  signMaterial=new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide});
- }else signMaterial=new THREE.MeshBasicMaterial({color:'#ffffff',side:THREE.DoubleSide});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.20,.42),signMaterial);
- signFace.position.set(0,0,.071);roofSign.add(signFace);
+  signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,side:THREE.DoubleSide});
+ }else signMaterial=new THREE.MeshBasicMaterial({color:'#f8f8f3',side:THREE.DoubleSide});
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.36),signMaterial);signFace.position.set(0,0,.071);roofSign.add(signFace);
  const reverseFace=signFace.clone();reverseFace.position.z=-.071;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
