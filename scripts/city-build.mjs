@@ -155,7 +155,7 @@ function graph(walking){
   const crossing=walking&&(t.footway==='crossing'||t.highway==='crossing');
   let run=[w.nodes[0]];
   const flush=()=>{const pts=run.map(n=>nodes.get(n)).filter(Boolean);if(pts.length<2)return;let length=0;for(let i=1;i<pts.length;i++)length+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(length<.5)return;
-   const add=(from,to,p)=>{const end=p.at(-1);let signal=-1,best=27;signals.forEach((s,i)=>{const d=Math.hypot(s.p[0]-end[0],s.p[1]-end[1]);if(d<best){best=d;signal=i;}});out.edges.push({from,to,points:p,length:+length.toFixed(2),lane:walking?0:oneway?.35:trafficLaneOffset(widthOf(t),oneway),crossing,signal});};
+   const add=(from,to,p)=>{const end=p.at(-1);let signal=-1,best=27;signals.forEach((s,i)=>{const d=Math.hypot(s.p[0]-end[0],s.p[1]-end[1]);if(d<best){best=d;signal=i;}});out.edges.push({from,to,points:p,length:+length.toFixed(2),lane:walking?0:oneway?.35:trafficLaneOffset(widthOf(t),oneway),crossing,signal,roundabout:!walking&&t.junction==='roundabout'});};
    const a=nodeId(run[0]),b=nodeId(run.at(-1));if(a===b)return;
    if(walking||!oneway||!reverse)add(a,b,pts);if(walking||!oneway||reverse)add(b,a,[...pts].reverse());};
   for(let i=1;i<w.nodes.length;i++){run.push(w.nodes[i]);if(use.get(w.nodes[i])>1&&i<w.nodes.length-1){flush();run=[w.nodes[i]];}}
