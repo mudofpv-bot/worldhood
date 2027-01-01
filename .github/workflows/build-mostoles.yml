@@ -28,10 +28,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Install Chromium for terrain generation
-        run: npx playwright install --with-deps chromium
       - name: Test upstream engine before city build
         run: npm test
+      - name: Install Chromium for terrain generation
+        run: npx playwright install --with-deps chromium
       - name: Build Móstoles from OpenStreetMap
         shell: bash
         run: |

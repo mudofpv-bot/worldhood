@@ -111,6 +111,7 @@ npm run build     # static build in dist/, deployable to any static host
 | <a href="https://worldhood.org/?city=oulu"><img src="docs/media/cities/oulu.jpg" width="160" alt="Oulu"></a> | Oulu, Finland | [`?city=oulu`](https://worldhood.org/?city=oulu) | draft · [help wanted → #68](https://github.com/worldhood/worldhood/issues/68) | OpenStreetMap | [@zaw-ye-tun](https://github.com/zaw-ye-tun) |
 |  | Copenhagen, Denmark | [`?city=copenhagen`](https://worldhood.org/?city=copenhagen) | draft | OpenStreetMap | [@babaliba-oss](https://github.com/babaliba-oss) |
 |  | Copenhagen 1760, Denmark | [`?city=copenhagen-1760`](https://worldhood.org/?city=copenhagen-1760) | draft | OpenStreetMap | [@babaliba-oss](https://github.com/babaliba-oss) |
+|  | Móstoles, España | [`?city=mostoles`](https://worldhood.org/?city=mostoles) | draft | OpenStreetMap | [@mudofpv-bot](https://github.com/mudofpv-bot) |
 <!-- CITIES:END -->
 
 Running it locally? Use `http://localhost:5173/?city=<id>`.

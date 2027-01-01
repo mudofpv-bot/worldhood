@@ -314,6 +314,103 @@
    "police": {
     "label": "POLITI"
    }
+  },
+  {
+   "id": "mostoles",
+   "name": "Móstoles",
+   "country": "España",
+   "dataRoot": "/cities/mostoles",
+   "origin": [
+    -3.85372,
+    40.31807
+   ],
+   "radius": 1100,
+   "projection": "+proj=tmerc +lat_0=40.31807 +lon_0=-3.85372 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+   "defaultStart": "Avenida de Carlos V – Calle Versalles",
+   "status": "draft",
+   "maintainers": [
+    "mudofpv-bot"
+   ],
+   "liveries": {
+    "bus": {
+     "paint": "#00a94f",
+     "white": "#f2f4ef",
+     "glass": "#13272f",
+     "black": "#151c20",
+     "alloy": "#aab2b4",
+     "roof": "#00a94f",
+     "head": "#f9f4da",
+     "tail": "#dc1832",
+     "amber": "#e7ac24",
+     "display": "#101918",
+     "displayText": "#f8cd67",
+     "motif": "none",
+     "windscreen": "single",
+     "headlights": "round-triple",
+     "operatorLabel": "MÓSTOLES"
+    }
+   },
+   "police": {
+    "label": "POLICÍA",
+    "emergency": "112",
+    "siren": "hi-lo",
+    "car": {
+     "body": "#f4f4f1",
+     "band": "#1c3477",
+     "accent": "#f0c928",
+     "lettering": "#17264b",
+     "bar": "#203b88"
+    },
+    "lights": [
+     "#1f5cff",
+     "#1f5cff"
+    ],
+    "uniform": {
+     "jacket": "#182b50",
+     "trousers": "#17223a",
+     "vest": "#e8d92c",
+     "reflective": "#dce1e4"
+    }
+   },
+   "attribution": "Map data © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright). Building heights from OSM tags or estimated by building type. Elevation: Mapterhorn terrain tiles (mapterhorn.com); see mapterhorn.com/attribution for the sources and licences of your area.",
+   "fetchedAt": "2027-01-01",
+   "counts": {
+    "official": {},
+    "buildings": 3232,
+    "roads": 1293,
+    "pavement": 614,
+    "parks": 459,
+    "water": 4,
+    "trees": 778,
+    "passages": 10,
+    "collision": {
+     "buildings": 3232,
+     "passagesCut": 5,
+     "trimmed": 153,
+     "kept": 0,
+     "trimmedArea": 828
+    },
+    "roadEdges": 4575,
+    "walkEdges": 9946,
+    "signals": 97,
+    "starts": 8,
+    "tramRoutes": 0,
+    "tramLines": "",
+    "busRoutes": 74,
+    "busCorridors": 294,
+    "stops": 167
+   },
+   "terrain": {
+    "file": "terrain.pack",
+    "cell": 3,
+    "zoom": 15,
+    "base": 661,
+    "min": 643.8,
+    "max": 679.7,
+    "bridges": 27,
+    "gradeSpikes": 1,
+    "source": "Elevation: Mapterhorn terrain tiles (mapterhorn.com); see mapterhorn.com/attribution for the sources and licences of your area."
+   }
   }
  ]
 }

@@ -3,8 +3,9 @@
 #mobile-menu[open]{display:block}
 #touch-controls [hidden],#touch-controls[hidden],#touch-aux[hidden]{display:none!important}
 @media(pointer:coarse){
- body.mobile-controls-ready #app{--mobile-left:max(12px,env(safe-area-inset-left));--mobile-right:max(12px,env(safe-area-inset-right));--mobile-top:max(12px,env(safe-area-inset-top));--mobile-bottom:max(16px,env(safe-area-inset-bottom));--mobile-pad:clamp(116px,36vw,154px);--mobile-pedal:clamp(52px,15vw,66px)}
+ body.mobile-controls-ready #app{--mobile-left:max(12px,env(safe-area-inset-left));--mobile-right:max(12px,env(safe-area-inset-right));--mobile-top:max(12px,env(safe-area-inset-top));--mobile-bottom:max(16px,env(safe-area-inset-bottom));--mobile-pad:clamp(104px,30vw,132px);--mobile-pedal:clamp(62px,17vw,76px)}
  body.mobile-controls-ready .topbar{padding:var(--mobile-top) var(--mobile-right) 0 var(--mobile-left);gap:12px;pointer-events:none;z-index:24}
+ body.mobile-controls-ready.driving .topbar .wordmark{display:none!important}
  body.mobile-controls-ready .topbar .wordmark{display:flex;gap:7px;padding:4px 11px 4px 4px;min-height:44px;border-radius:8px;background:#f8f5eeee;font-size:21px;letter-spacing:-.025em;pointer-events:auto}
  body.mobile-controls-ready .topbar .wordmark .brand-icon{width:36px;height:36px;background:none;border-radius:0}
  body.mobile-controls-ready .topbar .wordmark .brand-name{display:block}
@@ -13,28 +14,28 @@
  body.mobile-controls-ready.driving #touch-aux{display:block;position:absolute;right:var(--mobile-right);left:auto;top:var(--mobile-top);bottom:auto;z-index:27}
  body.mobile-controls-ready #touch-aux #touch-menu{display:flex;align-items:center;justify-content:center;gap:7px;width:auto;min-width:86px;height:44px;padding:0 12px;font:600 12px 'DM Sans',sans-serif;letter-spacing:0;background:#f8f5eeee;color:#30312e;border:1px solid #e3ded2;border-radius:8px;box-shadow:0 3px 14px #30312e15;touch-action:manipulation}
  #touch-menu svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
- body.mobile-controls-ready.driving #touch-controls{display:flex;align-items:flex-end;justify-content:space-between;position:absolute;bottom:var(--mobile-bottom);left:var(--mobile-left);right:var(--mobile-right);height:92px;pointer-events:none;z-index:25;gap:12px}
+ body.mobile-controls-ready.driving #touch-controls{display:flex;align-items:flex-end;justify-content:space-between;position:absolute;bottom:var(--mobile-bottom);left:var(--mobile-left);right:var(--mobile-right);height:var(--mobile-pad);pointer-events:none;z-index:25;gap:12px}
  body.mobile-controls-ready #touch-controls>div{display:flex;align-items:flex-end;gap:8px}
- body.mobile-controls-ready #touch-controls .mobile-steering{width:var(--mobile-pad);min-height:84px}
- body.mobile-controls-ready #touch-controls :is(button,.mobile-steer){color:#30312e;background:#f8f5eee8;border:1px solid #fff9;border-radius:15px;box-shadow:0 3px 16px #18191329;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto}
+ body.mobile-controls-ready #touch-controls .mobile-steering{width:var(--mobile-pad);height:var(--mobile-pad);min-height:var(--mobile-pad)}
+ body.mobile-controls-ready #touch-controls :is(button,.mobile-steer){color:#fff;background:#111b;border:2px solid #fff9;border-radius:50%;box-shadow:0 2px 8px #0006;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto}
  body.mobile-controls-ready #touch-controls button{min-width:44px;min-height:44px}
- body.mobile-controls-ready #touch-controls .mobile-steer{position:relative;display:block;width:var(--mobile-pad);height:84px;overflow:hidden;cursor:ew-resize}
- .mobile-steer-track{position:absolute;left:25px;right:25px;height:2px;top:34px;background:#30312e27}
- .mobile-steer-arrow{position:absolute;top:24px;width:20px;height:20px;color:#66665d;opacity:.8}
- .mobile-steer-arrow.left{left:8px}.mobile-steer-arrow.right{right:8px}
- #touch-controls svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
- #touch-controls .mobile-steer-arrow svg{width:20px;height:20px}
- .mobile-steer-thumb{position:absolute;left:50%;top:35px;width:42px;height:42px;border-radius:50%;background:#faf8f2;border:1px solid #bbb8ac;box-shadow:0 1px 5px #30312e20;display:flex;align-items:center;justify-content:center;gap:3px;transform:translate(calc(-50% + var(--steer-offset,0px)),-50%);transition:transform .12s ease-out}
- .mobile-steer-thumb i{width:2px;height:12px;border-radius:1px;background:#77776d}
- .mobile-steer-label{position:absolute;bottom:9px;left:0;right:0;text-align:center;font:600 10px 'DM Sans',sans-serif;letter-spacing:.015em}
- .mobile-steer.pressed .mobile-steer-thumb{background:#da5e38;border-color:#da5e38;transition:none}.mobile-steer.pressed .mobile-steer-thumb i{background:#fff5e9}
+ body.mobile-controls-ready #touch-controls .mobile-steer{position:relative;display:block;width:var(--mobile-pad);height:var(--mobile-pad);overflow:hidden;cursor:grab;opacity:0;background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:opacity .12s ease-out}
+ .mobile-steer-ring{position:absolute;inset:7px;border:2px solid #fff9;border-radius:50%;background:#1115;box-shadow:inset 0 0 0 7px #ffffff12;opacity:0;transition:opacity .12s ease-out}
+ #touch-controls svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+ .mobile-steer-thumb{position:absolute;left:50%;top:50%;width:43px;height:43px;border-radius:50%;background:#f8f5eeef;border:2px solid #fff;box-shadow:0 2px 8px #0007;display:flex;align-items:center;justify-content:center;gap:3px;transform:translate(calc(-50% + var(--steer-offset-x,0px)),calc(-50% + var(--steer-offset-y,0px)));transition:transform .1s ease-out}
+ .mobile-steer-thumb i{width:2px;height:13px;border-radius:1px;background:#555}
+ .mobile-steer-thumb{opacity:0;transition:opacity .12s ease-out}
+ .mobile-steer.pressed{opacity:1;background:#111b!important;border-color:#fff9!important;box-shadow:0 2px 8px #0006!important}
+ .mobile-steer.pressed .mobile-steer-ring,.mobile-steer.pressed .mobile-steer-thumb{opacity:1}
+ .mobile-steer.pressed .mobile-steer-thumb{background:#da5e38;transition:none}.mobile-steer.pressed .mobile-steer-thumb i{background:#fff}
  .mobile-steer:focus-visible{outline:3px solid #da5e38;outline-offset:3px}
  body.mobile-controls-ready #touch-controls .mobile-steer-buttons{display:flex;gap:8px}
  body.mobile-controls-ready #touch-controls .mobile-steer-buttons button{width:calc((var(--mobile-pad) - 8px)/2);height:84px;display:grid;place-items:center;padding:0}
  .mobile-tilt-hint{display:block;align-self:center;padding:12px 14px;background:#f8f5eede;border:1px solid #fff9;border-radius:10px;font-size:11px;color:#30312e}
- body.mobile-controls-ready #touch-controls .mobile-pedal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:var(--mobile-pedal);height:78px;padding:8px 3px;font:600 11px/1.2 'DM Sans',sans-serif}
- .mobile-pedal small{display:block;font:500 9px/1.4 'DM Sans',sans-serif;margin-top:2px;opacity:.68}
- body.mobile-controls-ready #touch-controls .mobile-go{height:92px;background:#da5e38ed;color:#fff8ed;border-color:#ecac927a}
+ body.mobile-controls-ready #touch-controls .mobile-pedal{display:grid;place-items:center;width:var(--mobile-pedal);height:var(--mobile-pedal);padding:0;font:600 9px/1.1 'DM Sans',sans-serif;background:#111b;color:#fff;border:2px solid #fff9;border-radius:50%}
+ .mobile-pedal span{display:none}
+ body.mobile-controls-ready #touch-controls .mobile-pedal svg{width:46px;height:46px;stroke:#111;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+ body.mobile-controls-ready #touch-controls .mobile-go{height:var(--mobile-pedal);background:#111b;color:#fff;border-color:#fff9}
  body.mobile-controls-ready #touch-controls button:is(:active,.pressed){background:#30312ef2;color:#fff8ed;border-color:#30312e}
  body.mobile-controls-ready #app .dashboard{position:absolute;left:50%;right:auto;bottom:calc(var(--mobile-bottom) + 4px);width:62px;height:52px;transform:translateX(-50%);display:block;pointer-events:none;z-index:24}
  body.mobile-controls-ready #app .dashboard :is(.minimap-card,.journey,.controls-hint){display:none}
@@ -77,6 +78,53 @@
  body.mobile-controls-ready dialog .close-btn{min-width:44px;min-height:44px}
  body.mobile-controls-ready :is(.landmark-buttons button,.dialog-drive){min-height:44px}
  body.mobile-controls-ready.booting :is(#touch-aux,#touch-controls),body.mobile-controls-ready.busted :is(#touch-aux,#touch-controls){display:none!important}
+
+ /* GTA mobile HUD: minimap high left, steering touch-zone low left,
+    instruments centred, and pedals clear on the lower right. */
+ body.mobile-controls-ready.driving #app .dashboard{position:absolute;display:block;inset:0;width:auto;height:auto;transform:none;overflow:visible;pointer-events:none;z-index:24}
+ body.mobile-controls-ready.driving #app .dashboard .minimap-card{
+  display:block!important;position:absolute!important;left:var(--mobile-left)!important;top:calc(var(--mobile-top) + 20px)!important;
+  box-sizing:border-box!important;width:96px!important;height:96px!important;min-width:96px!important;max-width:96px!important;min-height:96px!important;max-height:96px!important;
+  aspect-ratio:1/1!important;flex:0 0 96px!important;padding:0!important;margin:0!important;overflow:visible!important;
+  appearance:none!important;-webkit-appearance:none!important;border:3px solid #f8f5ee!important;border-radius:50%!important;
+  background:#17251f!important;background-image:none!important;box-shadow:0 3px 14px #0005!important;
+  z-index:23!important;pointer-events:auto
+ }
+ body.mobile-controls-ready.driving #app .dashboard .minimap-card canvas{
+  position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  object-fit:cover!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50%)!important;background:#17251f!important
+ }
+ body.mobile-controls-ready.driving #app .dashboard .minimap-caption{display:block!important;position:absolute!important;left:50%!important;right:auto!important;top:-27px!important;bottom:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 36px)!important;height:auto!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:visible!important;padding:0!important;margin:0!important;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:center!important;color:#fff!important;font-family:'Arial Black','Roboto Condensed',Impact,sans-serif!important;font-size:15px!important;font-weight:900!important;font-style:normal!important;line-height:1.05!important;letter-spacing:-.25px!important;-webkit-text-stroke:.55px #111!important;text-shadow:2px 2px 0 #111,-2px 2px 0 #111,2px -2px 0 #111,-2px -2px 0 #111,0 3px 4px #000b!important}
+ body.mobile-controls-ready.driving #app .dashboard .minimap-caption span{display:none}
+ body.mobile-controls-ready.driving #app .dashboard .journey,
+ body.mobile-controls-ready.driving #app .dashboard .controls-hint{display:none!important}
+ body.mobile-controls-ready.driving #app .dashboard .speedometer{
+  position:absolute;left:auto;right:max(8px,calc(var(--mobile-right) - 4px));bottom:calc(var(--mobile-bottom) + clamp(78px,21vw,92px) + 4px);
+  transform:none;width:154px;height:116px;min-width:0;flex:none;margin:0!important;
+  padding:5px 7px;background:transparent!important;background-color:transparent!important;color:#f4f3e9;border:0;border-radius:12px;
+  box-shadow:none!important;backdrop-filter:none!important;display:block;z-index:26;pointer-events:none
+ }
+ body.mobile-controls-ready.driving #app .dashboard .speedometer .speed-dial{display:block!important;position:relative;width:100%;height:94px;aspect-ratio:auto}
+ body.mobile-controls-ready.driving #app .dashboard .speedometer .speed-dial svg{display:block!important;width:100%;height:100%;overflow:visible}
+ body.mobile-controls-ready.driving #app .dashboard .speedometer :is(#drive-gear,.battery-row,.battery-track,.gear){display:none!important}
+ body.mobile-controls-ready.driving #app .dashboard .speed-digital{position:absolute;left:0;right:0;top:66%;display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:4px;height:auto}
+ body.mobile-controls-ready.driving #app #speed{font-size:23px;line-height:1;font-weight:650;min-width:0;text-align:center;color:#f4f3e9}
+ body.mobile-controls-ready.driving #app .speed-unit{font-size:7px;line-height:1;color:#c5d4cb}
+ body.mobile-controls-ready.driving #touch-controls{height:var(--mobile-pad);bottom:var(--mobile-bottom);z-index:25}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steering{width:var(--mobile-pad);height:var(--mobile-pad);min-height:var(--mobile-pad);flex:0 0 var(--mobile-pad)}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steering{transform:translateY(-16px)}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer{opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer-ring,
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer-thumb{opacity:0;pointer-events:none}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed{opacity:1!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed .mobile-steer-ring,
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed .mobile-steer-thumb{opacity:1}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed .mobile-steer-thumb{background:#f8f5eeef}
+ body.mobile-controls-ready.driving #touch-controls .mobile-pedals{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;margin-left:auto}
+ body.mobile-controls-ready.driving #touch-controls .mobile-pedal{width:clamp(78px,21vw,92px);height:clamp(78px,21vw,92px);flex:0 0 clamp(78px,21vw,92px);background:#0002;border:4px solid #111;border-radius:50%;box-shadow:0 1px 3px #fff8,inset 0 0 0 2px #ffffff35;display:grid;place-items:center;padding:8px}
+ body.mobile-controls-ready.driving #touch-controls .mobile-pedal svg{width:100%;height:100%;max-width:62px;max-height:62px}
+
 }
 @media(pointer:coarse) and (max-width:355px){
  body.mobile-controls-ready #app .dashboard,body.mobile-controls-ready #app .dashboard .speedometer{width:46px}
