@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cornerSpeedLimit} from '../src/traffic-driving.js';
+import {cornerSpeedLimit,carLane} from '../src/traffic-driving.js';
 const edge=points=>{const cumulative=[0];for(let i=1;i<points.length;i++)cumulative.push(cumulative.at(-1)+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));return {points,cumulative,length:cumulative.at(-1)};};
 test('straight traffic retains cruise speed, including across a junction',()=>{
  const a=edge([[0,0],[0,-100]]),b=edge([[0,-100],[0,-150]]);
@@ -21,4 +21,11 @@ test('police junction lookahead slows a fast pursuit before changing edges',()=>
 });
 test('a heading wrapping through pi is not mistaken for a sharp corner',()=>{
  const a=edge([[0,0],[.01,20],[0,40]]);assert.equal(cornerSpeedLimit(a,19,12),12);
+});
+
+test('traffic lane selection is stable and roundabouts remain on their centreline',()=>{
+ const edge={lane:1.2,laneOffsets:[-2,2]};
+ assert.equal(carLane(edge,0),-2);assert.equal(carLane(edge,1),2);assert.equal(carLane(edge,3),2);
+ assert.equal(carLane({...edge,roundabout:true},1),0);
+ assert.equal(carLane({lane:0},NaN),0);
 });
