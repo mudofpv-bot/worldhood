@@ -1,32 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <defs>
- <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#183c55"/><stop offset="1" stop-color="#07131f"/></linearGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffd27b"/><stop offset="1" stop-color="#e78b32"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b4964"/><stop offset=".55" stop-color="#102b40"/><stop offset="1" stop-color="#071522"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffd47f"/><stop offset="1" stop-color="#e99a3f"/></linearGradient>
  <linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffb24e"/><stop offset="1" stop-color="#e94f24"/></linearGradient>
- <clipPath id="safe"><circle cx="512" cy="512" r="470"/></clipPath>
 </defs>
-<rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
-<g clip-path="url(#safe)">
- <rect width="1024" height="1024" fill="url(#bg)"/>
- <circle cx="810" cy="255" r="140" fill="url(#orange)"/>
- <path d="M0 510 140 360 245 440 380 280 500 420 625 270 750 420 860 325 1024 460V1024H0Z" fill="#20445a"/>
- <path d="M0 600 160 465 280 540 410 405 535 525 660 390 800 520 920 420 1024 500V1024H0Z" fill="#102c3d"/>
- <g fill="#eaa34e">
-  <path d="M55 500h110v180H55zM185 435h125v245H185zM330 515h105v165H330zM455 405h135v275H455zM610 490h115v190H610zM745 430h125v250H745zM890 520h100v160H890z"/>
- </g>
- <rect x="64" y="350" width="896" height="190" rx="28" fill="#071521" stroke="#f4a44d" stroke-width="12"/>
- <text x="512" y="490" text-anchor="middle" font-family="Arial,sans-serif" font-size="124" font-weight="1000" letter-spacing="-3" fill="#ffbd60" stroke="#101c27" stroke-width="8" paint-order="stroke">MÓSTOLES</text>
- <text x="512" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="112" font-weight="1000" letter-spacing="14" fill="#fff" stroke="#07111a" stroke-width="12" paint-order="stroke">GTA</text>
- <g transform="translate(205 620)">
-  <path d="M35 165 65 88Q82 50 130 40L275 13Q322 3 364 42L430 99 510 111Q540 117 552 151L562 204H15L20 181Q23 169 35 165Z" fill="#f7f8f4" stroke="#07111a" stroke-width="17" stroke-linejoin="round"/>
-  <path d="m140 49 130-26q43-8 76 20l64 57H99Z" fill="#24475c" stroke="#07111a" stroke-width="13" stroke-linejoin="round"/>
-  <path d="m420 101 45-1 67 15-3 40h-109Z" fill="#24475c" stroke="#07111a" stroke-width="12"/>
-  <path d="M20 155h530" stroke="#ed6229" stroke-width="22"/>
-  <circle cx="135" cy="205" r="48" fill="#080f17" stroke="#d3dce0" stroke-width="15"/>
-  <circle cx="465" cy="205" r="48" fill="#080f17" stroke="#d3dce0" stroke-width="15"/>
-  <rect x="220" y="120" width="140" height="29" rx="5" fill="#fff"/>
-  <text x="290" y="141" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="900" fill="#172533">BUENDIA</text>
- </g>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<circle cx="830" cy="170" r="155" fill="url(#orange)" opacity=".95"/>
+<path d="M0 520 155 360 280 450 420 300 545 430 680 285 810 420 930 330 1024 390V1024H0Z" fill="#20445a"/>
+<path d="M0 610 160 475 300 555 440 420 570 545 700 405 850 530 960 435 1024 490V1024H0Z" fill="#102c3d"/>
+<g fill="#eaa34e" opacity=".8"><path d="M0 550h110v170H0zM125 480h125v240H125zM270 555h105v165H270zM395 455h145v265H395zM560 535h115v185H560zM695 475h135v245H695zM850 555h120v165H850z"/></g>
+<rect x="76" y="270" width="872" height="310" rx="38" fill="#071521" stroke="#f4a44d" stroke-width="14"/>
+<text x="512" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="108" font-weight="1000" letter-spacing="12" fill="#ffffff" stroke="#07111a" stroke-width="8" paint-order="stroke">GTA</text>
+<text x="512" y="510" text-anchor="middle" font-family="Arial,sans-serif" font-size="116" font-weight="1000" letter-spacing="-2" fill="url(#gold)" stroke="#07111a" stroke-width="9" paint-order="stroke">MÓSTOLES</text>
+<g transform="translate(220 665)">
+ <path d="M35 165 65 88Q82 50 130 40L275 13Q322 3 364 42L430 99 510 111Q540 117 552 151L562 204H15L20 181Q23 169 35 165Z" fill="#f7f8f4" stroke="#07111a" stroke-width="17" stroke-linejoin="round"/>
+ <path d="m140 49 130-26q43-8 76 20l64 57H99Z" fill="#24475c" stroke="#07111a" stroke-width="13"/>
+ <path d="m420 101 45-1 67 15-3 40h-109Z" fill="#24475c" stroke="#07111a" stroke-width="12"/>
+ <path d="M20 155h530" stroke="#ed6229" stroke-width="22"/>
+ <circle cx="135" cy="205" r="48" fill="#080f17" stroke="#d3dce0" stroke-width="15"/>
+ <circle cx="465" cy="205" r="48" fill="#080f17" stroke="#d3dce0" stroke-width="15"/>
+ <rect x="220" y="120" width="140" height="29" rx="5" fill="#fff"/>
+ <text x="290" y="141" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="900" fill="#172533">BUENDIA</text>
 </g>
-<circle cx="512" cy="512" r="470" fill="none" stroke="#f0a04a" stroke-width="18"/>
 </svg>
