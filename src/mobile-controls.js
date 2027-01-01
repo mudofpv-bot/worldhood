@@ -11,11 +11,11 @@ export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},
  let state={started:false,paused:false,mapOpen:false,busted:false,mode:'car',speed:0},steering='thumb',afterClose=null,backdropPointer=null,neutral=null,motionSeen=false,motionTimer=null,disposed=false,steerX=0,steerY=0;
  const on=(target,type,handler,options={})=>target.addEventListener(type,handler,{...options,signal:listeners.signal});
  const touch=()=>doc.body.classList.contains('touch'),allowed=()=>touch()&&state.started&&!state.paused&&!state.mapOpen&&!state.busted&&!menu.open&&canPlay();
- controls.innerHTML=`<div class="mobile-steering"><div id="touch-steer" class="mobile-steer" role="slider" tabindex="0" aria-label="Steering joystick. Drag left or right to steer." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-orientation="horizontal"><span class="mobile-steer-ring"></span><span class="mobile-steer-thumb"><i></i><i></i><i></i></span></div><div class="mobile-steer-buttons" hidden><button type="button" data-key="ArrowLeft" aria-label="Steer left">${arrow('left')}</button><button type="button" data-key="ArrowRight" aria-label="Steer right">${arrow('right')}</button></div><span class="mobile-tilt-hint" hidden>Tilt to steer</span></div><div class="mobile-pedals"><button id="touch-brake" class="mobile-pedal" type="button" data-key="ArrowDown" aria-label="Brake, then reverse">${pedalIcon('brake')}<span>Brake<small>Reverse</small></span></button><button id="touch-go" class="mobile-pedal mobile-go" type="button" data-key="ArrowUp" aria-label="Accelerate">${pedalIcon('go')}<span>Accelerate<small>Go</small></span></button></div>`;
- aux.innerHTML=`<button id="touch-menu" type="button" aria-label="Open game menu" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false">${menuIcon}<span>Menu</span></button>`;
+ controls.innerHTML=`<div class="mobile-steering"><div id="touch-steer" class="mobile-steer" role="slider" tabindex="0" aria-label="Joystick de dirección. Desliza para girar." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-orientation="horizontal"><span class="mobile-steer-ring"></span><span class="mobile-steer-thumb"><i></i><i></i><i></i></span></div><div class="mobile-steer-buttons" hidden><button type="button" data-key="ArrowLeft" aria-label="Girar a la izquierda">${arrow('left')}</button><button type="button" data-key="ArrowRight" aria-label="Girar a la derecha">${arrow('right')}</button></div><span class="mobile-tilt-hint" hidden>Inclina para girar</span></div><div class="mobile-pedals"><button id="touch-brake" class="mobile-pedal" type="button" data-key="ArrowDown" aria-label="Freno y marcha atrás">${pedalIcon('brake')}<span>Freno<small>Marcha atrás</small></span></button><button id="touch-go" class="mobile-pedal mobile-go" type="button" data-key="ArrowUp" aria-label="Acelerar">${pedalIcon('go')}<span>Acelerar<small>Avanzar</small></span></button></div>`;
+ aux.innerHTML=`<button id="touch-menu" type="button" aria-label="Abrir menú del juego" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false">${menuIcon}<span>Menú</span></button>`;
  const pad=doc.getElementById('touch-steer'),menuButton=doc.getElementById('touch-menu'),pedals=[...controls.querySelectorAll('[data-key]')],steerButtons=controls.querySelector('.mobile-steer-buttons'),tiltHint=controls.querySelector('.mobile-tilt-hint');
  const menu=doc.createElement('dialog');menu.id='mobile-menu';menu.setAttribute('aria-labelledby','mobile-menu-title');
- menu.innerHTML=`<div class="mobile-menu-head"><h2 id="mobile-menu-title">Menu</h2><button class="mobile-menu-close" type="button" aria-label="Resume game">×</button></div><p id="mobile-menu-status" class="mobile-menu-status"></p><div class="mobile-menu-actions"><button type="button" data-action="map"><span>City map</span><small>Find a place</small></button><button type="button" data-action="camera"><span>Camera</span><small id="mobile-camera-value">Drive</small></button><button type="button" data-action="weather"><span>Time &amp; weather</span><small id="mobile-weather-value">Midday</small></button><button type="button" data-action="sound"><span>Sound</span><small id="mobile-sound-value">Off</small></button><button type="button" data-action="era" hidden><span>Travel in time</span><small id="mobile-era-value">1760</small></button></div><fieldset class="mobile-steering-options"><legend>Steering</legend><div><button type="button" data-steering="thumb" aria-pressed="true">Thumb</button><button type="button" data-steering="buttons" aria-pressed="false">Buttons</button><button type="button" data-steering="tilt" aria-pressed="false">Tilt</button></div></fieldset><p id="mobile-steering-note" role="status">Slide left or right for gentle turns. Release to straighten.</p><div class="mobile-menu-secondary"><button type="button" data-action="help">How to play</button><button type="button" data-action="reset">Reset position</button><button type="button" data-action="sources">About this city</button></div><button class="mobile-menu-resume" type="button">Back to the city <span aria-hidden="true">→</span></button>`;
+ menu.innerHTML=`<div class="mobile-menu-head"><h2 id="mobile-menu-title">Menú</h2><button class="mobile-menu-close" type="button" aria-label="Reanudar partida">×</button></div><p id="mobile-menu-status" class="mobile-menu-status"></p><div class="mobile-menu-actions"><button type="button" data-action="map"><span>Mapa de la ciudad</span><small>Busca un lugar</small></button><button type="button" data-action="camera"><span>Cámara</span><small id="mobile-camera-value">Conducción</small></button><button type="button" data-action="weather"><span>Hora y tiempo</span><small id="mobile-weather-value">Mediodía</small></button><button type="button" data-action="sound"><span>Sonido</span><small id="mobile-sound-value">Desactivado</small></button><button type="button" data-action="era" hidden><span>Viajar en el tiempo</span><small id="mobile-era-value">1760</small></button></div><fieldset class="mobile-steering-options"><legend>Dirección</legend><div><button type="button" data-steering="thumb" aria-pressed="true">Joystick</button><button type="button" data-steering="buttons" aria-pressed="false">Botones</button><button type="button" data-steering="tilt" aria-pressed="false">Inclinación</button></div></fieldset><p id="mobile-steering-note" role="status">Desliza a izquierda o derecha suavemente para girar. Suelta para enderezar.</p><div class="mobile-menu-secondary"><button type="button" data-action="help">Cómo jugar</button><button type="button" data-action="reset">Reiniciar posición</button><button type="button" data-action="sources">Sobre esta ciudad</button></div><button class="mobile-menu-resume" type="button">Volver a la ciudad <span aria-hidden="true">→</span></button>`;
  doc.getElementById('app').append(menu);
  doc.body.classList.add('mobile-controls-ready');
  const note=doc.getElementById('mobile-steering-note');
@@ -24,7 +24,7 @@ export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},
   pad.style.setProperty('--steer-offset-x',`${steerX*half}px`);
   pad.style.setProperty('--steer-offset-y',`${steerY*half}px`);
   pad.setAttribute('aria-valuenow',String(Math.round(-value*100)));
-  pad.setAttribute('aria-valuetext',value===0?'Straight':`${Math.round(Math.abs(value)*100)}% ${value>0?'left':'right'}`);
+  pad.setAttribute('aria-valuetext',value===0?'Recto':`${Math.round(Math.abs(value)*100)}% ${value>0?'izquierda':'derecha'}`);
  }
  function refreshPressed(){for(const b of pedals)b.classList.toggle('pressed',input.held(b.dataset.key));pad.classList.toggle('pressed',input.steering!==null&&steering==='thumb');paintSteering();}
  function release(){
@@ -62,10 +62,10 @@ export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},
 
  function refreshMenu(){
   const battery=doc.getElementById('battery-value')?.textContent||'100%';
-  doc.getElementById('mobile-menu-status').textContent=state.mode==='car'?(doc.body.classList.contains('no-battery')?'Exploring by car':`Car · Battery ${battery}`):state.mode==='walk'?'Exploring on foot':state.mode==='bike'?'Exploring by bike':'Exploring by scooter';
-  doc.getElementById('mobile-camera-value').textContent=doc.getElementById('view-label')?.textContent||'Drive';
-  doc.getElementById('mobile-weather-value').textContent=doc.getElementById('look-label')?.textContent||'Midday';
-  doc.getElementById('mobile-sound-value').textContent=doc.getElementById('sound-btn')?.getAttribute('aria-label')==='Mute sound'?'On':'Off';
+  doc.getElementById('mobile-menu-status').textContent=state.mode==='car'?(doc.body.classList.contains('no-battery')?'Conduciendo':`Coche · Batería ${battery}`):state.mode==='walk'?'A pie':state.mode==='bike'?'En bicicleta':'En patinete';
+  doc.getElementById('mobile-camera-value').textContent=doc.getElementById('view-label')?.textContent||'Conducción';
+  doc.getElementById('mobile-weather-value').textContent=doc.getElementById('look-label')?.textContent||'Mediodía';
+  doc.getElementById('mobile-sound-value').textContent=doc.getElementById('sound-btn')?.getAttribute('aria-label')==='Silenciar sonido'?'Activado':'Desactivado';
  }
  function openMenu(){
   if(!touch()||!state.started||state.busted||state.paused||state.mapOpen||disposed)return;
@@ -91,16 +91,16 @@ export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},
  function applySteering(mode){
   release();steering=mode;controls.dataset.steering=mode;pad.hidden=mode!=='thumb';steerButtons.hidden=mode!=='buttons';tiltHint.hidden=mode!=='tilt';
   for(const b of menu.querySelectorAll('[data-steering]'))b.setAttribute('aria-pressed',String(b.dataset.steering===mode));
-  note.textContent=mode==='thumb'?'Slide left or right for gentle turns. Release to straighten.':mode==='buttons'?'Hold left or right to steer. Release to straighten.':'Hold your phone comfortably when you resume. Tilt gently left or right to steer.';
+  note.textContent=mode==='thumb'?'Desliza a izquierda o derecha suavemente para girar. Suelta para enderezar.':mode==='buttons'?'Mantén pulsado izquierda o derecha para girar. Suelta para enderezar.':'Sujeta el móvil cómodamente al reanudar. Inclínalo suavemente para girar.';
  }
  async function chooseSteering(mode){
   if(mode==='tilt'){
    const motion=win.DeviceMotionEvent;
-   if(!motion){note.textContent='This browser does not provide motion steering. Thumb and buttons are available.';return;}
-   try{if(motion.requestPermission&&await motion.requestPermission()!=='granted'){note.textContent='Motion access was not allowed. Thumb and buttons are available.';return;}}
-   catch{note.textContent='Motion steering is unavailable here. Try thumb or buttons.';return;}
+   if(!motion){note.textContent='Este navegador no permite controlar la dirección inclinando el móvil. Puedes usar el joystick o los botones.';return;}
+   try{if(motion.requestPermission&&await motion.requestPermission()!=='granted'){note.textContent='No se ha permitido el acceso al movimiento. Puedes usar el joystick o los botones.';return;}}
+   catch{note.textContent='El control por inclinación no está disponible. Prueba el joystick o los botones.';return;}
    if(disposed)return;
-   motionSeen=false;win.clearTimeout(motionTimer);motionTimer=win.setTimeout(()=>{if(steering==='tilt'&&!motionSeen){applySteering('thumb');note.textContent='No motion data received. Thumb steering is on.';notify('Motion data is unavailable. Thumb steering is on.');}},3500);
+   motionSeen=false;win.clearTimeout(motionTimer);motionTimer=win.setTimeout(()=>{if(steering==='tilt'&&!motionSeen){applySteering('thumb');note.textContent='No se reciben datos de movimiento. Se ha activado el joystick.';notify('No se reciben datos de movimiento. Se ha activado el joystick.');}},3500);
   }
   applySteering(mode);
  }
@@ -123,9 +123,9 @@ export function createMobileControls({keys,canPlay=()=>true,onMenuChange=()=>{},
    if(menu.open)refreshMenu();
    if(previousMode!==state.mode){
     const walk=state.mode==='walk',brake=doc.getElementById('touch-brake'),go=doc.getElementById('touch-go');
-    brake.setAttribute('aria-label',walk?'Walk backwards':'Brake, then reverse');brake.querySelector('span').firstChild.textContent=walk?'Back':'Brake';brake.querySelector('small').textContent=walk?'':'Reverse';
-    go.setAttribute('aria-label',walk?'Walk forward':state.mode==='bike'?'Pedal forward':state.mode==='scooter'?'Ride forward':'Accelerate');
-    controls.setAttribute('aria-label',walk?'Touch walking controls':'Touch driving controls');
+    brake.setAttribute('aria-label',walk?'Caminar hacia atrás':'Freno y marcha atrás');brake.querySelector('span').firstChild.textContent=walk?'Atrás':'Freno';brake.querySelector('small').textContent=walk?'':'Marcha atrás';
+    go.setAttribute('aria-label',walk?'Caminar hacia delante':state.mode==='bike'?'Pedalear':state.mode==='scooter'?'Avanzar':'Acelerar');
+    controls.setAttribute('aria-label',walk?'Controles táctiles para caminar':'Controles táctiles de conducción');
    }
    if((state.busted||!state.started)&&menu.open)closeMenu();
   },
