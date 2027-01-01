@@ -183,7 +183,7 @@ let cyclists,cyclistRenderer,npcScooters,npcScooterRenderer,buses,police,policeR
 let distance=0,viewSpan=150,desiredSpan=150,lastTime=0,lastUI=0,lastTile=0,lastToast=0,toastTimer,areaLabel;
 let sound=false,audioContext,oscillator,gain,mobileControls=null,soundscape=null,mostolesMusic=null,audioFault=false,radio=null;
 const mostolesTracks=[
- {title:"Regresión",query:"Sobrinus Regresión audio oficial"},
+ {title:"Regresión",videoId:"c6bZqgYlXTs"},
  {title:"Pitufa",query:"Sobrinus Pitufa canción"},
  {title:"Suerte",query:"Sobrinus Suerte canción"},
  {title:"Jésmar",query:"Sobrinus Jésmar canción"},
@@ -1134,7 +1134,7 @@ for(const id of ['view-btn','look-btn','sound-btn','zoom-in','zoom-out'])$(id).a
 // Every change, Radio off included, is remembered for the next drive.
 function paintMostolesRadio(){$('radio-label').textContent='Sobrinus';$('radio-station').textContent='';$('radio-track').textContent='';$('radio-now').classList.remove('off');flashRadio();}
 function tuneRadio(step=1){if(city?.id==='mostoles'){openMostolesRadio();return;}if(!radio)return;radio.next(step);storeStation(radio.station);if(!sound)toast('Activa el sonido para escuchar la radio');}
-function setMostolesTrack(step=0){mostolesTrackIndex=(mostolesTrackIndex+step+mostolesTracks.length)%mostolesTracks.length;const frame=$('mostoles-radio-frame'),title=$('mostoles-radio-title'),link=$('mostoles-radio-album-link'),t=mostolesTracks[mostolesTrackIndex];if(title)title.textContent=t.title;if(link)link.hidden=true;if(frame){frame.hidden=false;frame.src='https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(t.query)+'&autoplay=1&rel=0';}}
+function setMostolesTrack(step=0){mostolesTrackIndex=(mostolesTrackIndex+step+mostolesTracks.length)%mostolesTracks.length;const frame=$('mostoles-radio-frame'),title=$('mostoles-radio-title'),link=$('mostoles-radio-album-link'),t=mostolesTracks[mostolesTrackIndex];if(title)title.textContent=t.title;if(link)link.hidden=true;if(frame){frame.hidden=false;const source=t.videoId?'https://www.youtube-nocookie.com/embed/'+t.videoId+'?autoplay=1&playsinline=1&rel=0':'https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(t.query)+'&autoplay=1&playsinline=1&rel=0';frame.src=source;}}
 function stopMostolesRadio(){const frame=$('mostoles-radio-frame'),panel=$('mostoles-radio-player');if(frame){frame.src='about:blank';frame.removeAttribute('src');}if(panel)panel.hidden=true;}
 function openMostolesRadio(){const panel=$('mostoles-radio-player');if(!panel)return;if(!panel.hidden){stopMostolesRadio();return;}panel.hidden=false;setMostolesTrack(0);}
 function flashRadio(){const c=$('radio-now');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
