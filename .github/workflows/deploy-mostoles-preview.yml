@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - gta-mostoles-1.1
+      - gta-mostoles-1.1
     paths:
       - "src/**"
       - "public/cities/**"
