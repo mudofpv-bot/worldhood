@@ -30,20 +30,20 @@ export function createPlayerCarRenderer(scene){
  boardBody.position.z=-boardD/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
-  const signCanvas=document.createElement('canvas');signCanvas.width=1200;signCanvas.height=360;
+  const signCanvas=document.createElement('canvas');signCanvas.width=1600;signCanvas.height=360;
   const sg=signCanvas.getContext('2d');sg.clearRect(0,0,1200,360);
   // Fine inset keyline and elegant white/gold BuenDia silkscreen on the long green section.
-  sg.strokeStyle='rgba(255,255,255,.82)';sg.lineWidth=5;sg.strokeRect(16,16,1168,328);
+  sg.strokeStyle='rgba(255,255,255,.82)';sg.lineWidth=5;sg.strokeRect(16,16,1568,328);
   sg.fillStyle='#f7f5eb';sg.textAlign='center';sg.textBaseline='middle';
-  sg.font='600 74px Arial';sg.fillText('AUTOESCUELA',470,105);
-  sg.font='bold 126px Arial';sg.fillStyle='#fffdf5';sg.fillText('BuenDia',470,235);
-  sg.fillStyle='#e7b64e';sg.fillRect(260,307,420,7);
+  sg.font='600 74px Arial';sg.fillText('AUTOESCUELA',610,105);
+  sg.font='bold 126px Arial';sg.fillStyle='#fffdf5';sg.fillText('BuenDia',610,235);
+  sg.fillStyle='#e7b64e';sg.fillRect(400,307,420,7);
   // Conventional blue learner panel and red PRÁCTICAS strip on the right.
-  sg.fillStyle='#154caa';sg.fillRect(930,24,250,312);
-  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(940,34,230,292);
-  sg.fillStyle='#fff';sg.font='bold 205px Arial';sg.textAlign='center';sg.fillText('L',1055,178);
-  sg.fillStyle='#fff';sg.fillRect(930,252,250,84);
-  sg.fillStyle='#d72f2f';sg.font='bold 43px Arial';sg.fillText('PRÁCTICAS',1055,296);
+  sg.fillStyle='#154caa';sg.fillRect(1290,24,290,312);
+  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1300,34,270,292);
+  sg.fillStyle='#fff';sg.font='bold 205px Arial';sg.textAlign='center';sg.fillText('L',1435,178);
+  sg.fillStyle='#fff';sg.fillRect(1290,252,290,84);
+  sg.fillStyle='#d72f2f';sg.font='bold 43px Arial';sg.fillText('PRÁCTICAS',1435,296);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,side:THREE.DoubleSide});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#f8f8f3',side:THREE.DoubleSide});
