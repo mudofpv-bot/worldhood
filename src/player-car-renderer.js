@@ -41,15 +41,16 @@ export function createPlayerCarRenderer(scene){
   // No second rectangular panel, green fill, border or backing plate.
   sg.clearRect(0,0,1800,420);
   sg.textAlign='center';sg.textBaseline='middle';
-  sg.fillStyle='#fffdf4';sg.font='600 64px Georgia, serif';sg.fillText('AUTOESCUELA',690,112);
-  sg.fillStyle='#fffdf4';sg.font='italic 700 145px Georgia, serif';sg.fillText('BuenDia',690,255);
-  sg.strokeStyle='#d9b66f';sg.lineWidth=6;sg.beginPath();sg.moveTo(420,354);sg.quadraticCurveTo(690,375,960,354);sg.stroke();
-  // Blue L practice mark printed directly on the same black board.
-  sg.fillStyle='#154caa';sg.fillRect(1450,30,320,360);
-  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1460,40,300,340);
-  sg.fillStyle='#fff';sg.font='bold 238px Arial, sans-serif';sg.fillText('L',1610,202);
-  sg.fillStyle='#fff';sg.fillRect(1450,286,320,104);
-  sg.fillStyle='#c92e32';sg.font='bold 45px Arial, sans-serif';sg.fillText('PRÁCTICAS',1610,338);
+  // Larger brand lettering, optically centered on the left panel.
+  sg.fillStyle='#fffdf4';sg.font='700 82px Georgia, serif';sg.fillText('AUTOESCUELA',690,105);
+  sg.fillStyle='#fffdf4';sg.font='italic 700 178px Georgia, serif';sg.fillText('BuenDia',690,258);
+  sg.strokeStyle='#d9b66f';sg.lineWidth=6;sg.beginPath();sg.moveTo(390,354);sg.quadraticCurveTo(690,375,990,354);sg.stroke();
+  // Inset the learner panel from the outer right edge so it has a clear black margin.
+  sg.fillStyle='#154caa';sg.fillRect(1390,42,300,330);
+  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1400,52,280,310);
+  sg.fillStyle='#fff';sg.font='bold 225px Arial, sans-serif';sg.fillText('L',1540,195);
+  sg.fillStyle='#fff';sg.fillRect(1390,278,300,94);
+  sg.fillStyle='#c92e32';sg.font='bold 42px Arial, sans-serif';sg.fillText('PRÁCTICAS',1540,325);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,alphaTest:0.02,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#101214',side:THREE.DoubleSide,toneMapped:false});
