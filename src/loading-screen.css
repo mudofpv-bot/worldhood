@@ -134,3 +134,39 @@ body.game-failed #intro{z-index:1000;pointer-events:auto}
  #intro.boot-screen .boot-brand{margin-bottom:var(--s-16)}#intro.boot-screen .boot-tagline{margin-bottom:var(--s-16)}
 }
 @media(prefers-reduced-motion:reduce){#intro.boot-screen,#intro #load-fill,.boot-help summary>span,#intro #boot-title{transition:none}#boot-title.slide-next,#boot-title.slide-prev{animation:none}}
+
+
+/* GTA Móstoles launch identity: cinematic dark glass over the live 3D city. */
+#intro.boot-screen{
+  --muted:#c2c0bb;--soft:#ffffff18;
+  background:linear-gradient(145deg,rgba(13,17,20,.94),rgba(17,21,24,.88));
+  color:#f7f4ed;border:1px solid rgba(255,255,255,.32);
+  border-radius:20px;box-shadow:0 18px 64px rgba(0,0,0,.42);
+  backdrop-filter:blur(16px) saturate(1.18);-webkit-backdrop-filter:blur(16px) saturate(1.18);
+}
+#intro.boot-screen .boot-brand{color:#fff}
+#intro.boot-screen .boot-brand .brand-icon{background:#d85a2e;border-radius:50%;overflow:hidden}
+#intro.boot-screen .boot-tagline{color:#fff}
+#intro.boot-screen .boot-place-label{color:#c7c5c0}
+#intro.boot-screen .start-picker{background:rgba(255,255,255,.07);border-color:#ffffff30}
+#intro.boot-screen .start-arrow{color:#fff}
+#intro.boot-screen .primary-btn{background:linear-gradient(100deg,#e36a1c,#f47a16);color:#fff;border-radius:10px;box-shadow:0 5px 18px #e7652438}
+#intro.boot-screen .primary-btn:hover{background:linear-gradient(100deg,#ce5512,#e66a0e)}
+#intro.boot-screen .boot-help summary{color:#fff}
+#intro.boot-screen .boot-controls{color:#d0cec9}
+#intro.boot-screen .boot-controls dd{color:#fff}
+#intro.boot-screen kbd{color:#fff;background:#ffffff12;border-color:#ffffff30}
+#intro.boot-screen .boot-footer{border-color:#ffffff30;color:#c3c1bc}
+#intro.boot-screen .boot-footer a{color:#fff}
+#intro.boot-screen .boot-footer .boot-credit{color:#c3c1bc}
+#intro.boot-screen .load-progress{background:#ffffff2b}
+#intro.boot-screen .boot-progress-heading{color:#d4d1cb}
+#intro.boot-screen #boot-title{color:#fff}
+#intro.boot-screen .start-count{color:#c7c5c0}
+#intro.boot-screen .start-arrow:active{background:#ffffff24}
+@media(max-width:700px){
+ #intro.boot-screen{border-radius:18px;box-shadow:0 14px 48px #0007}
+}
+@media(prefers-reduced-transparency:reduce){
+ #intro.boot-screen{backdrop-filter:none;-webkit-backdrop-filter:none;background:#15191df5}
+}
