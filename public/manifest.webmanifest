@@ -1,0 +1,1 @@
+{"name":"GTA Móstoles","short_name":"GTA Móstoles","description":"Conduce, explora y descubre Móstoles.","start_url":"./?city=mostoles&source=homescreen","scope":"./","display":"standalone","orientation":"any","background_color":"#10151c","theme_color":"#10151c","icons":[{"src":"./mostoles-hero.webp?v=5","sizes":"512x512","type":"image/webp","purpose":"any"}]}
