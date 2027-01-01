@@ -93,7 +93,7 @@ export function createPlayerCarRenderer(scene){
  // per material name and take the starter's own materials (paint colour, env reflections); wheels stay.
  async upgradeBody(url){
   console.info('[BuenDia Prelude] Starting GLB load',url);
-  const gltf=await new GLTFLoader().loadAsync(url),body=starter.userData.body;
+  const response=await fetch(url,{cache:'no-cache'});if(!response.ok)throw new Error(`Honda Prelude asset request failed: HTTP ${response.status} (${url})`);const bytes=await response.arrayBuffer();if(bytes.byteLength<20)throw new Error(`Honda Prelude asset is empty or incomplete (${bytes.byteLength} bytes)`);const gltf=await new GLTFLoader().parseAsync(bytes,new URL('.',url).href),body=starter.userData.body;
   if(!body){console.error('[BuenDia Prelude] Starter body group not found',starter.userData);return false;}
   const glbMaterials=new Set(),sourceMeshes=[];
   gltf.scene.updateMatrixWorld(true);
