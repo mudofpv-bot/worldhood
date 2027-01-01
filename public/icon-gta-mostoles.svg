@@ -1,32 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172b3b"/><stop offset="1" stop-color="#071018"/></linearGradient>
- <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb13b"/><stop offset="1" stop-color="#e65319"/></linearGradient>
- <linearGradient id="car" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#bfcbd2"/></linearGradient>
- <clipPath id="round"><rect x="18" y="18" width="476" height="476" rx="112"/></clipPath>
+ <linearGradient id="night" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#132b42"/><stop offset=".58" stop-color="#071725"/><stop offset="1" stop-color="#030b13"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffd27b"/><stop offset="1" stop-color="#e78b32"/></linearGradient>
+ <linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffb24e"/><stop offset="1" stop-color="#ed5425"/></linearGradient>
+ <linearGradient id="body" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cbd7dd"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+ <clipPath id="clip"><rect x="28" y="28" width="968" height="968" rx="205"/></clipPath>
 </defs>
-<g clip-path="url(#round)">
- <rect width="512" height="512" fill="url(#bg)"/>
- <circle cx="382" cy="115" r="92" fill="url(#sun)" opacity=".96"/>
- <path d="M0 278 68 220 112 248 166 173 213 220 265 150 318 215 360 184 422 237 512 177V512H0Z" fill="#263e4d"/>
- <path d="M0 326 74 280 126 304 180 250 224 286 277 232 330 282 388 244 512 310V512H0Z" fill="#142b39"/>
- <g fill="#e9a04c" opacity=".92">
-  <path d="M45 245h45v82H45zM98 216h49v111H98zM157 257h43v70h-43zM211 204h53v123h-53zM274 248h42v79h-42zM329 220h54v107h-54zM392 258h49v69h-49z"/>
+<g clip-path="url(#clip)">
+ <rect width="1024" height="1024" fill="url(#night)"/>
+ <circle cx="805" cy="255" r="155" fill="url(#orange)"/>
+ <circle cx="805" cy="255" r="190" fill="#f46a28" opacity=".12"/>
+ <path d="M0 475 135 350 230 414 355 260 468 385 590 245 710 385 810 302 1024 440V1024H0Z" fill="#1d3c50"/>
+ <path d="M0 555 145 440 250 500 380 385 500 485 630 370 755 480 865 400 1024 500V1024H0Z" fill="#102c3e"/>
+ <g fill="#eaa34e">
+  <path d="M72 480h100v185H72zM190 420h112v245H190zM320 505h96v160h-96zM434 385h126v280H434zM578 480h100v185H578zM696 425h118v240H696zM832 510h105v155H832z"/>
  </g>
- <path d="M0 361Q135 327 256 357T512 349V512H0Z" fill="#0b151d"/>
- <path d="M-20 435Q130 354 270 390T540 365" fill="none" stroke="#f36a24" stroke-width="24" opacity=".95"/>
- <path d="M-20 435Q130 354 270 390T540 365" fill="none" stroke="#ffd28a" stroke-width="4" stroke-dasharray="18 18"/>
- <g transform="translate(67 290)">
-  <path d="M28 105 44 66Q53 44 79 38L132 25Q153 20 174 38L207 68 245 75Q261 79 267 97L272 124H14L17 113Q19 107 28 105Z" fill="url(#car)" stroke="#071018" stroke-width="8" stroke-linejoin="round"/>
-  <path d="m83 43 48-12q18-4 32 8l28 28H68Z" fill="#24475a" stroke="#071018" stroke-width="6" stroke-linejoin="round"/>
-  <path d="m176 69 22-1 35 8-2 17h-55Z" fill="#24475a" stroke="#071018" stroke-width="5"/>
-  <path d="M17 98h247" stroke="#ef6a25" stroke-width="12"/>
-  <circle cx="70" cy="125" r="24" fill="#101820" stroke="#c6d0d5" stroke-width="9"/>
-  <circle cx="222" cy="125" r="24" fill="#101820" stroke="#c6d0d5" stroke-width="9"/>
-  <path d="M22 84h27M244 88h17" stroke="#fff4d5" stroke-width="8" stroke-linecap="round"/>
+ <path d="M0 690Q240 640 490 690T1024 670V1024H0Z" fill="#07121c"/>
+ <path d="M-40 820Q245 690 510 760T1070 720" fill="none" stroke="#ef6a2b" stroke-width="26"/>
+ <path d="M-40 820Q245 690 510 760T1070 720" fill="none" stroke="#ffd18a" stroke-width="5" stroke-dasharray="34 28"/>
+ <ellipse cx="505" cy="850" rx="345" ry="38" fill="#000" opacity=".5" filter="url(#shadow)"/>
+ <g transform="translate(165 615)">
+  <path d="M35 165 65 88Q82 50 130 40L275 13Q322 3 364 42L430 99 510 111Q540 117 552 151L562 204H15L20 181Q23 169 35 165Z" fill="url(#body)" stroke="#07111a" stroke-width="17" stroke-linejoin="round"/>
+  <path d="m140 49 130-26q43-8 76 20l64 57H99Z" fill="#24475c" stroke="#07111a" stroke-width="13" stroke-linejoin="round"/>
+  <path d="m420 101 45-1 67 15-3 40h-109Z" fill="#24475c" stroke="#07111a" stroke-width="12"/>
+  <path d="M20 155h530" stroke="#ed6229" stroke-width="22"/>
+  <circle cx="135" cy="205" r="48" fill="#080f17" stroke="#d3dce0" stroke-width="15"/>
+  <circle cx="465" cy="205" r="48" fill="#080f17" stroke="#d3dce0" stroke-width="15"/>
+  <path d="M35 126h54M520 132h30" stroke="#fff4d8" stroke-width="13" stroke-linecap="round"/>
+  <rect x="220" y="120" width="140" height="29" rx="5" fill="#fff" opacity=".96"/>
+  <text x="290" y="141" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="900" fill="#172533">BUENDIA</text>
  </g>
- <text x="256" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="46" letter-spacing="3" fill="#fff">GTA</text>
- <text x="256" y="125" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="36" letter-spacing="1" fill="#ff9a37">MÓSTOLES</text>
+ <text x="512" y="130" text-anchor="middle" font-family="Arial,sans-serif" font-weight="1000" font-size="104" letter-spacing="10" fill="#fff" stroke="#07111a" stroke-width="12" paint-order="stroke">GTA</text>
+ <path d="M180 165H844" stroke="#f4a24c" stroke-width="8" stroke-linecap="round"/>
+ <text x="512" y="255" text-anchor="middle" font-family="Arial,sans-serif" font-weight="1000" font-size="90" fill="#ffb24e" stroke="#101c27" stroke-width="9" paint-order="stroke">MÓSTOLES</text>
+ <text x="512" y="935" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="800" letter-spacing="9" fill="#e9f1f5">LA CIUDAD ES TUYA</text>
 </g>
-<rect x="18" y="18" width="476" height="476" rx="112" fill="none" stroke="#ff8b38" stroke-width="12"/>
+<rect x="28" y="28" width="968" height="968" rx="205" fill="none" stroke="#f0a04a" stroke-width="18"/>
 </svg>
