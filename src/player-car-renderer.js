@@ -37,22 +37,21 @@ export function createPlayerCarRenderer(scene){
  if(typeof document!=='undefined'&&document.createElement){
   const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=420;
   const sg=signCanvas.getContext('2d');
-  // Opaque green silk-screen panel keeps the brand legible on mobile GPUs.
-  sg.fillStyle='#101214';sg.fillRect(0,0,1800,420);
-  sg.strokeStyle='rgba(246,244,226,.86)';sg.lineWidth=5;sg.strokeRect(18,18,1764,384);
-  sg.strokeStyle='rgba(218,181,103,.9)';sg.lineWidth=2;sg.strokeRect(29,29,1742,362);
+  // Transparent silk-screen decal: only lettering and learner L are printed on the black board.
+  // No second rectangular panel, green fill, border or backing plate.
+  sg.clearRect(0,0,1800,420);
   sg.textAlign='center';sg.textBaseline='middle';
-  sg.fillStyle='#f7f3e7';sg.font='600 70px Georgia, serif';sg.fillText('AUTOESCUELA',690,112);
-  sg.fillStyle='#fffdf4';sg.font='italic 700 150px Georgia, serif';sg.fillText('BuenDia',690,255);
-  sg.strokeStyle='#d9b66f';sg.lineWidth=7;sg.beginPath();sg.moveTo(420,354);sg.quadraticCurveTo(690,375,960,354);sg.stroke();
-  // Official learner panel: cobalt blue L and a white strip with red PRÁCTICAS lettering.
+  sg.fillStyle='#fffdf4';sg.font='600 64px Georgia, serif';sg.fillText('AUTOESCUELA',690,112);
+  sg.fillStyle='#fffdf4';sg.font='italic 700 145px Georgia, serif';sg.fillText('BuenDia',690,255);
+  sg.strokeStyle='#d9b66f';sg.lineWidth=6;sg.beginPath();sg.moveTo(420,354);sg.quadraticCurveTo(690,375,960,354);sg.stroke();
+  // Blue L practice mark printed directly on the same black board.
   sg.fillStyle='#154caa';sg.fillRect(1450,30,320,360);
   sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1460,40,300,340);
   sg.fillStyle='#fff';sg.font='bold 238px Arial, sans-serif';sg.fillText('L',1610,202);
   sg.fillStyle='#fff';sg.fillRect(1450,286,320,104);
   sg.fillStyle='#c92e32';sg.font='bold 45px Arial, sans-serif';sg.fillText('PRÁCTICAS',1610,338);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
-  signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:false,side:THREE.DoubleSide,toneMapped:false});
+  signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,alphaTest:0.02,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#101214',side:THREE.DoubleSide,toneMapped:false});
  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.47,.34),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
  const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.014;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
