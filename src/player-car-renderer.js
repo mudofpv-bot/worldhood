@@ -16,26 +16,39 @@ export function createPlayerCarRenderer(scene){
  // Terrain pitch/roll are measured in the car's frame, then turned by heading.
  active.rotation.order='YXZ';
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
- // Rounded, aerodynamic BuenDia roof sign inspired by Spanish learner-car boards.
- const roofSign=new THREE.Group();roofSign.name='Rounded BuenDia AUTOESCUELA roof sign with learner L';roofSign.position.set(0,1.91,0);
- const signShape=new THREE.Shape(),sw=1.20,sh=.40,sr=.12;
- signShape.moveTo(-sw/2+sr,-sh/2);signShape.lineTo(sw/2-sr,-sh/2);signShape.quadraticCurveTo(sw/2,-sh/2,sw/2,-sh/2+sr);signShape.lineTo(sw/2,sh/2-sr);signShape.quadraticCurveTo(sw/2,sh/2,sw/2-sr,sh/2);signShape.lineTo(-sw/2+sr,sh/2);signShape.quadraticCurveTo(-sw/2,sh/2,-sw/2,sh/2-sr);signShape.lineTo(-sw/2,-sh/2+sr);signShape.quadraticCurveTo(-sw/2,-sh/2,-sw/2+sr,-sh/2);
- const signBody=new THREE.Mesh(new THREE.ExtrudeGeometry(signShape,{depth:.10,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.018}),new THREE.MeshStandardMaterial({color:'#f8f8f3',roughness:.42,metalness:.03}));
- signBody.position.z=-.05;signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
+ // Low-profile green learner-car roof board, matching the supplied Spanish "L prácticas" reference.
+ // The board carries a bespoke BuenDia silkscreen on both sides; the blue L panel stays at the right.
+ const roofSign=new THREE.Group();roofSign.name='BuenDia green AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.91,0);
+ const boardW=1.48,boardH=.34,boardD=.46,boardR=.13;
+ const boardShape=new THREE.Shape();
+ boardShape.moveTo(-boardW/2+boardR,-boardH/2);boardShape.lineTo(boardW/2-boardR,-boardH/2);
+ boardShape.quadraticCurveTo(boardW/2,-boardH/2,boardW/2,-boardH/2+boardR);
+ boardShape.lineTo(boardW/2,boardH/2-boardR);boardShape.quadraticCurveTo(boardW/2,boardH/2,boardW/2-boardR,boardH/2);
+ boardShape.lineTo(-boardW/2+boardR,boardH/2);boardShape.quadraticCurveTo(-boardW/2,boardH/2,-boardW/2,boardH/2-boardR);
+ boardShape.lineTo(-boardW/2,-boardH/2+boardR);boardShape.quadraticCurveTo(-boardW/2,-boardH/2,-boardW/2+boardR,-boardH/2);
+ const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.018}),new THREE.MeshPhysicalMaterial({color:'#174c35',roughness:.3,metalness:.12,clearcoat:.8}));
+ boardBody.position.z=-boardD/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
-  const signCanvas=document.createElement('canvas');signCanvas.width=1000;signCanvas.height=360;
-  const sg=signCanvas.getContext('2d');sg.clearRect(0,0,1000,360);
-  sg.fillStyle='#111111';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 92px Arial';sg.fillText('AUTOESCUELA',425,105);
-  sg.font='bold 112px Arial';sg.fillText('BUENDÍA',425,248);
-  sg.fillStyle='#123f8a';sg.fillRect(805,18,177,324);sg.strokeStyle='#ffffff';sg.lineWidth=8;sg.strokeRect(812,25,163,310);
-  sg.fillStyle='#ffffff';sg.font='bold 218px Arial';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('L',893,126);
-  sg.fillStyle='#e33c31';sg.font='bold 40px Arial';sg.fillText('PRÁCTICAS',893,276);
+  const signCanvas=document.createElement('canvas');signCanvas.width=1200;signCanvas.height=360;
+  const sg=signCanvas.getContext('2d');sg.clearRect(0,0,1200,360);
+  // Fine inset keyline and elegant white/gold BuenDia silkscreen on the long green section.
+  sg.strokeStyle='rgba(255,255,255,.82)';sg.lineWidth=5;sg.strokeRect(16,16,1168,328);
+  sg.fillStyle='#f7f5eb';sg.textAlign='center';sg.textBaseline='middle';
+  sg.font='600 74px Arial';sg.fillText('AUTOESCUELA',470,105);
+  sg.font='bold 126px Arial';sg.fillStyle='#fffdf5';sg.fillText('BuenDia',470,235);
+  sg.fillStyle='#e7b64e';sg.fillRect(260,307,420,7);
+  // Conventional blue learner panel and red PRÁCTICAS strip on the right.
+  sg.fillStyle='#154caa';sg.fillRect(930,24,250,312);
+  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(940,34,230,292);
+  sg.fillStyle='#fff';sg.font='bold 205px Arial';sg.textAlign='center';sg.fillText('L',1055,178);
+  sg.fillStyle='#fff';sg.fillRect(930,252,250,84);
+  sg.fillStyle='#d72f2f';sg.font='bold 43px Arial';sg.fillText('PRÁCTICAS',1055,296);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,side:THREE.DoubleSide});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#f8f8f3',side:THREE.DoubleSide});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.36),signMaterial);signFace.position.set(0,0,.071);roofSign.add(signFace);
- const reverseFace=signFace.clone();reverseFace.position.z=-.071;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.43,.30),signMaterial);signFace.position.set(0,0,boardD/2+.004);roofSign.add(signFace);
+ const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.004;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
   const shared=new Set();model.traverse(m=>{if(m.isMesh)shared.add(m.geometry);});
