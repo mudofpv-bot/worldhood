@@ -60,5 +60,24 @@
     "transitTypes": [
       "bus"
     ]
+  },
+  "liveries": {
+    "bus": {
+      "paint": "#00a94f",
+      "white": "#f2f4ef",
+      "glass": "#13272f",
+      "black": "#151c20",
+      "alloy": "#aab2b4",
+      "roof": "#00a94f",
+      "head": "#f9f4da",
+      "tail": "#dc1832",
+      "amber": "#e7ac24",
+      "display": "#101918",
+      "displayText": "#f8cd67",
+      "motif": "none",
+      "windscreen": "single",
+      "headlights": "round-triple",
+      "operatorLabel": "MÓSTOLES"
+    }
   }
 }
