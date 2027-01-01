@@ -176,7 +176,7 @@ body.game-failed #intro{z-index:1000;pointer-events:auto}
 /* Welcome artwork: a Móstoles hero scene behind the live interactive menu. */
 body.booting #app{
   background-color:#101418;
-  background-image:linear-gradient(180deg,rgba(8,12,16,.02) 0%,rgba(8,12,16,.16) 52%,rgba(8,12,16,.68) 100%),url('/mostoles-hero.webp');
+  background-image:linear-gradient(180deg,rgba(8,12,16,.02) 0%,rgba(8,12,16,.16) 52%,rgba(8,12,16,.68) 100%),url('/mostoles-hero.webp?v=2');
   background-size:cover;
   background-position:center 25%;
   background-repeat:no-repeat;
@@ -185,3 +185,5 @@ body.booting #world{opacity:0}
 body.booting .vignette{background:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,.18) 48%,rgba(0,0,0,.55));}
 @media(min-width:701px){body.booting #intro.boot-screen{left:32px;bottom:32px}}
 @media(max-width:700px){body.booting #intro.boot-screen{background:linear-gradient(145deg,rgba(13,17,20,.96),rgba(17,21,24,.92));}}
+
+/* Cover asset version 2: cache refresh for the published welcome artwork. */
