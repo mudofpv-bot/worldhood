@@ -12,7 +12,7 @@
     "mudofpv-bot"
   ],
   "status": "draft",
-  "note": "GTA – Móstoles 1.1. Primera zona piloto en Villafontana, centrada en Avenida de Carlos V y Calle Versalles. El punto de inicio se ajusta a la vía transitable OSM más cercana. Las anchuras y sentidos deben revisarse después de generar los datos y contrastarse con el terreno real.",
+  "note": "GTA – Móstoles 1.2. Villafontana como zona piloto, centrada en Avenida de Carlos V y Calle Versalles. Perfil de anchuras urbano: avenidas y vías principales más anchas que calles residenciales, y estas más anchas que accesos y vías de servicio. Los anchos explícitos de OSM prevalecen y el perfil se valida al regenerar la geometría.",
   "starts": [
     {
       "name": "Avenida de Carlos V – Calle Versalles",
@@ -79,5 +79,21 @@
       "headlights": "round-triple",
       "operatorLabel": "MÓSTOLES"
     }
+  },
+  "roadWidths": {
+    "motorway": 16,
+    "trunk": 14,
+    "primary": 12,
+    "secondary": 10,
+    "tertiary": 8,
+    "residential": 6,
+    "living_street": 5,
+    "unclassified": 6,
+    "service": 3.8,
+    "motorway_link": 7,
+    "trunk_link": 7,
+    "primary_link": 7,
+    "secondary_link": 7,
+    "tertiary_link": 6
   }
 }
