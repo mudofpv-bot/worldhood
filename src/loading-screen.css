@@ -171,14 +171,3 @@ body.game-failed #intro{z-index:1000;pointer-events:auto}
  #intro.boot-screen{backdrop-filter:none;-webkit-backdrop-filter:none;background:#15191df5}
 }
 
-
-/* Branded splash artwork: visible only while the welcome screen is active. */
-body.booting #app{
-  background-color:#101418;
-  background-image:linear-gradient(180deg,rgba(8,12,16,.12) 0%,rgba(8,12,16,.2) 44%,rgba(8,12,16,.62) 100%),url('/mostoles-cover.webp');
-  background-size:cover;
-  background-position:center 34%;
-  background-repeat:no-repeat;
-}
-body.booting #world{opacity:0}
-body.booting .vignette{background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.22) 55%,rgba(0,0,0,.58));}
