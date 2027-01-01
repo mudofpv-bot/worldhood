@@ -1135,7 +1135,7 @@ for(const id of ['view-btn','look-btn','sound-btn','zoom-in','zoom-out'])$(id).a
 // Every change, Radio off included, is remembered for the next drive.
 function paintMostolesRadio(){$('radio-label').textContent='Sobrinus';$('radio-station').textContent='RADIO MÓSTOLES · SOBRINUS';$('radio-track').textContent='Pulsa para abrir el reproductor y escuchar sus canciones';$('radio-track').title='Reproductor oficial de Sobrinus';$('radio-now').classList.remove('off');flashRadio();}
 function tuneRadio(step=1){if(city?.id==='mostoles'){openMostolesRadio();return;}if(!radio)return;radio.next(step);storeStation(radio.station);if(!sound)toast('Activa el sonido para escuchar la radio');}
-function openMostolesRadio(){const panel=$('mostoles-radio-player'),frame=$('mostoles-radio-frame');if(!panel||!frame)return;panel.hidden=false;if(!frame.src)frame.src='https://www.youtube-nocookie.com/embed/videoseries?list=UUYdmDD4n4ziwiOQdQ9TyQzA&autoplay=1&rel=0';}
+function openMostolesRadio(){const panel=$('mostoles-radio-player'),frame=$('mostoles-radio-frame');if(!panel||!frame)return;const opening=panel.hidden;panel.hidden=!opening;if(opening&&!frame.src)frame.src='https://www.youtube-nocookie.com/embed/videoseries?list=UUYdmDD4n4ziwiOQdQ9TyQzA&autoplay=1&rel=0';if(!opening)frame.src='';}
 function flashRadio(){const c=$('radio-now');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
 $('radio-btn').addEventListener('click',()=>{tuneRadio(1);focusWorldControls();});
 $('radio-now').addEventListener('click',()=>{if(city?.id==='mostoles'){openMostolesRadio();}else tuneRadio(1);focusWorldControls();});
