@@ -83,12 +83,18 @@
     instruments centred, and pedals clear on the lower right. */
  body.mobile-controls-ready.driving #app .dashboard{position:absolute;display:block;inset:0;width:auto;height:auto;transform:none;overflow:visible;pointer-events:none;z-index:24}
  body.mobile-controls-ready.driving #app .dashboard .minimap-card{
-  display:block!important;position:absolute;left:var(--mobile-left);top:calc(var(--mobile-top) + 20px);
-  width:96px;height:96px;min-width:96px;flex:none;padding:0;overflow:visible;
-  border:3px solid #f8f5ee;border-radius:50%;background:#17251f;box-shadow:0 3px 14px #0005;
-  z-index:23;pointer-events:auto
+  display:block!important;position:absolute!important;left:var(--mobile-left)!important;top:calc(var(--mobile-top) + 20px)!important;
+  box-sizing:border-box!important;width:96px!important;height:96px!important;min-width:96px!important;max-width:96px!important;min-height:96px!important;max-height:96px!important;
+  aspect-ratio:1/1!important;flex:0 0 96px!important;padding:0!important;margin:0!important;overflow:visible!important;
+  appearance:none!important;-webkit-appearance:none!important;border:3px solid #f8f5ee!important;border-radius:50%!important;
+  background:#17251f!important;background-image:none!important;box-shadow:0 3px 14px #0005!important;
+  z-index:23!important;pointer-events:auto
  }
- body.mobile-controls-ready.driving #app .dashboard .minimap-card canvas{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+ body.mobile-controls-ready.driving #app .dashboard .minimap-card canvas{
+  position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  object-fit:cover!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50%)!important;background:#17251f!important
+ }
  body.mobile-controls-ready.driving #app .dashboard .minimap-caption{display:block!important;position:absolute;left:-4px;right:-4px;top:-29px;white-space:nowrap;overflow:visible;text-align:center;color:#fff;font:900 19px/1 'Arial Black',Impact,sans-serif;letter-spacing:1px;text-shadow:2px 2px 0 #161616,-1px -1px 0 #161616,1px -1px 0 #161616,-1px 1px 0 #161616,0 3px 5px #000b}
  body.mobile-controls-ready.driving #app .dashboard .minimap-caption span{display:none}
  body.mobile-controls-ready.driving #app .dashboard .journey,
