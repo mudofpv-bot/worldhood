@@ -41,16 +41,22 @@ export function createPlayerCarRenderer(scene){
   // No second rectangular panel, green fill, border or backing plate.
   sg.clearRect(0,0,1800,420);
   sg.textAlign='center';sg.textBaseline='middle';
-  // Larger brand lettering, optically centered on the left panel.
-  sg.fillStyle='#fffdf4';sg.font='700 82px Georgia, serif';sg.fillText('AUTOESCUELA',690,105);
-  sg.fillStyle='#fffdf4';sg.font='italic 700 178px Georgia, serif';sg.fillText('BuenDia',690,258);
-  sg.strokeStyle='#d9b66f';sg.lineWidth=6;sg.beginPath();sg.moveTo(390,354);sg.quadraticCurveTo(690,375,990,354);sg.stroke();
-  // Inset the learner panel from the outer right edge so it has a clear black margin.
-  sg.fillStyle='#154caa';sg.fillRect(1390,42,300,330);
-  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1400,52,280,310);
-  sg.fillStyle='#fff';sg.font='bold 225px Arial, sans-serif';sg.fillText('L',1540,195);
-  sg.fillStyle='#fff';sg.fillRect(1390,278,300,94);
-  sg.fillStyle='#c92e32';sg.font='bold 42px Arial, sans-serif';sg.fillText('PRÁCTICAS',1540,325);
+  // GTA-inspired bold italic silk-screen typography, sized to fill the left area.
+  sg.lineJoin='round';
+  sg.font='italic 900 96px Arial Black, Arial, sans-serif';
+  sg.lineWidth=7;sg.strokeStyle='#17191c';sg.strokeText('AUTOESCUELA',650,98);
+  sg.fillStyle='#fffdf4';sg.fillText('AUTOESCUELA',650,98);
+  sg.font='italic 900 196px Arial Black, Arial, sans-serif';
+  sg.lineWidth=10;sg.strokeStyle='#17191c';sg.strokeText('BuenDia',650,254);
+  sg.fillStyle='#fffdf4';sg.fillText('BuenDia',650,254);
+  // Slim gold accent under the brand, still printed directly on the black board.
+  sg.strokeStyle='#d9b66f';sg.lineWidth=6;sg.beginPath();sg.moveTo(330,354);sg.quadraticCurveTo(650,378,970,354);sg.stroke();
+  // Tall learner panel starts near the top edge and is inset well inside the sign perimeter.
+  sg.fillStyle='#154caa';sg.fillRect(1300,18,300,384);
+  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1310,28,280,364);
+  sg.fillStyle='#fff';sg.font='bold 252px Arial, sans-serif';sg.fillText('L',1450,190);
+  sg.fillStyle='#fff';sg.fillRect(1300,300,300,102);
+  sg.fillStyle='#c92e32';sg.font='bold 42px Arial, sans-serif';sg.fillText('PRÁCTICAS',1450,351);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,alphaTest:0.02,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#101214',side:THREE.DoubleSide,toneMapped:false});
