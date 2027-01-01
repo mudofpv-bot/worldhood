@@ -14,7 +14,7 @@ import {copenhagenStyle} from './city-style.js';
 export const WEATHER_UNIFORMS=Object.freeze({wetness:{value:0},rain:{value:0},night:{value:0}}); // night: 0..1, street lamps and lit windows
 
 const midday={
- label:'Midday',
+ label:'Mediodía',
  sky:{zenith:'#2b64bd',mid:'#6d9dd6',horizon:SKY_PALETTE.horizon,sunGlow:SKY_PALETTE.sunGlow,cloudLit:SKY_PALETTE.cloudLit,cloudShade:SKY_PALETTE.cloudShade,coverage:.5,sunDisc:1},
  sunOffset:[...SUN_OFFSET],sunColor:LIGHTING.sunColor,sunIntensity:LIGHTING.sunIntensity,
  hemiSky:LIGHTING.hemiSky,hemiGround:LIGHTING.hemiGround,hemiIntensity:LIGHTING.hemiIntensity,
@@ -25,7 +25,7 @@ const midday={
 };
 // Low north-western sun (~16 deg), long shadows, warm light against a cool shaded side.
 const golden={
- label:'Golden evening',
+ label:'Atardecer dorado',
  sky:{zenith:'#4d7cb7',mid:'#9ab2cf',horizon:'#f0cfae',sunGlow:'#ffd9a0',cloudLit:'#ffe3c4',cloudShade:'#9a8fa0',coverage:.56,sunDisc:1},
  sunOffset:[-208,118,-250],sunColor:'#ffc37a',sunIntensity:2.0,
  hemiSky:'#c4d2e6',hemiGround:'#746a5e',hemiIntensity:1.7,
@@ -36,7 +36,7 @@ const golden={
 };
 // June white night: the sun skims the northern horizon; dim blue-pink dusk, nothing is dark.
 const whitenight={
- label:'White night',
+ label:'Noche blanca',
  sky:{zenith:'#223a62',mid:'#4f6a99',horizon:'#e3b7b0',sunGlow:'#ffc9b0',cloudLit:'#d7b4b8',cloudShade:'#5e5d7c',coverage:.6,sunDisc:.6},
  sunOffset:[-59,42,-338],sunColor:'#ffb48c',sunIntensity:1.3,
  hemiSky:'#a9bbda',hemiGround:'#55575f',hemiIntensity:1.7,
@@ -46,7 +46,7 @@ const whitenight={
  wetness:0,rain:0,
 };
 const overcast={
- label:'Overcast',
+ label:'Nublado',
  sky:{zenith:'#8d979f',mid:'#aab3ba',horizon:'#c7cdd2',sunGlow:'#d8dde1',cloudLit:'#d7dcdf',cloudShade:'#8d969d',coverage:.05,sunDisc:0},
  sunOffset:[-120,300,120],sunColor:'#e9edf1',sunIntensity:.55,
  hemiSky:'#cfd6dc',hemiGround:'#747873',hemiIntensity:1.55,
@@ -56,7 +56,7 @@ const overcast={
  wetness:0,rain:0,
 };
 const rain={
- label:'Rain',
+ label:'Lluvia',
  sky:{zenith:'#6a737a',mid:'#8c949a',horizon:'#aab1b6',sunGlow:'#b6bcc0',cloudLit:'#b8bfc4',cloudShade:'#6c747b',coverage:.02,sunDisc:0},
  sunOffset:[-120,300,120],sunColor:'#dfe4e8',sunIntensity:.4,
  hemiSky:'#b7bfc6',hemiGround:'#5f6361',hemiIntensity:1.35,
@@ -68,7 +68,7 @@ const rain={
 // Copenhagen winter evening: deep blue sky, moonlit roofs, sodium and LED street lamps on wires and masts.
 // Kept readable on purpose: the hemisphere stays high enough that streets and facades are never black.
 const night={
- label:'Night',
+ label:'Noche',
  sky:{zenith:'#070d1c',mid:'#14213b',horizon:'#2a3048',sunGlow:'#6a7290',cloudLit:'#3d4560',cloudShade:'#121828',coverage:.45,sunDisc:.15},
  sunOffset:[160,260,-120],sunColor:'#9fb3db',sunIntensity:.32,
  hemiSky:'#5b6d99',hemiGround:'#3a342e',hemiIntensity:.95,
