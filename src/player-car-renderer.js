@@ -79,7 +79,11 @@ export function createPlayerCarRenderer(scene){
  // Swap the starter's procedural body for a Blender-made one (scripts/blender/player-car.py). Meshes are merged
  // per material name and take the starter's own materials (paint colour, env reflections); wheels stay.
  async upgradeBody(url){
-  const gltf=await new GLTFLoader().loadAsync(url),body=starter.userData.body;if(!body)return false;
+  console.info('[BuenDia Prelude] Starting GLB load',url);
+  const gltf=await new GLTFLoader().loadAsync(url),body=starter.userData.body;
+  if(!body){console.error('[BuenDia Prelude] Starter body group not found',starter.userData);return false;}
+  const glbMaterials=new Set();gltf.scene.traverse(o=>{if(o.isMesh){const list=Array.isArray(o.material)?o.material:[o.material];for(const m of list)if(m)glbMaterials.add(m.name);}});
+  console.info('[BuenDia Prelude] GLB loaded', {meshes:glbMaterials.size,materials:[...glbMaterials],bodyChildren:body.children.length});
   const byName=new Map();for(const m of body.children)if(m.isMesh)byName.set(m.material.name,m.material);
   for(const name of FINISHES)if(!byName.has(name))byName.set(name,finishMaterial()); // merged into the palette mesh below (consolidateCar)
   const groups=new Map();gltf.scene.updateMatrixWorld(true);
@@ -102,7 +106,8 @@ export function createPlayerCarRenderer(scene){
    const mat=byName.get(name);if(!mat)return;if(name==='paint')mat.color.set('#f5f5f0');
    const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,o.matrixWorld));for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
    if(!groups.has(name))groups.set(name,[]);groups.get(name).push(g.index?g.toNonIndexed():g);});
-  if(!groups.has('paint'))return false;
+  console.info('[BuenDia Prelude] Mapped geometry groups',[...groups.keys()]);
+  if(!groups.has('paint')){console.error('[BuenDia Prelude] No paint group; keeping fallback body',{glbMaterials:[...glbMaterials],availableMaterials:[...byName.keys()]});return false;}
   for(const m of [...body.children]){body.remove(m);m.geometry.dispose();}
   const merged=[];for(const [name,gs] of groups){const mesh=new THREE.Mesh(mergeGeometries(gs),byName.get(name));mesh.name=name;mesh.userData.finish=name;mesh.castShadow=mesh.receiveShadow=true;body.add(mesh);merged.push(mesh.geometry);gs.forEach(g=>g.dispose());}
   // Keep the bespoke BuenDia roof board out of vehicle material consolidation: its canvas silkscreen
@@ -113,6 +118,7 @@ export function createPlayerCarRenderer(scene){
   if(roofParent){roofParent.add(roofSign);if(roofIndex>=0){roofParent.children.splice(roofParent.children.indexOf(roofSign),1);roofParent.children.splice(Math.min(roofIndex,roofParent.children.length),0,roofSign);}}
   const before=[];starter.traverse(o=>{if(o.isMesh&&!merged.includes(o.geometry))before.push(o.geometry);});
   first.damage=createVehicleDamage(starter);const live=new Set();starter.traverse(o=>{if(o.isMesh)live.add(o.geometry);});[...merged,...before].forEach(g=>{if(!live.has(g))g.dispose();}); // damage replaced these with its own clones (the old damage's clones too)
+  console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
  }};
  return api;
