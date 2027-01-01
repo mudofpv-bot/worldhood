@@ -16,26 +16,39 @@ export function createPlayerCarRenderer(scene){
  // Terrain pitch/roll are measured in the car's frame, then turned by heading.
  active.rotation.order='YXZ';
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
- // Rounded, aerodynamic BuenDia roof sign inspired by Spanish learner-car boards.
- const roofSign=new THREE.Group();roofSign.name='Rounded BuenDia AUTOESCUELA roof sign with learner L';roofSign.position.set(0,1.91,0);
- const signShape=new THREE.Shape(),sw=1.20,sh=.40,sr=.12;
- signShape.moveTo(-sw/2+sr,-sh/2);signShape.lineTo(sw/2-sr,-sh/2);signShape.quadraticCurveTo(sw/2,-sh/2,sw/2,-sh/2+sr);signShape.lineTo(sw/2,sh/2-sr);signShape.quadraticCurveTo(sw/2,sh/2,sw/2-sr,sh/2);signShape.lineTo(-sw/2+sr,sh/2);signShape.quadraticCurveTo(-sw/2,sh/2,-sw/2,sh/2-sr);signShape.lineTo(-sw/2,-sh/2+sr);signShape.quadraticCurveTo(-sw/2,-sh/2,-sw/2+sr,-sh/2);
- const signBody=new THREE.Mesh(new THREE.ExtrudeGeometry(signShape,{depth:.10,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.018}),new THREE.MeshStandardMaterial({color:'#f8f8f3',roughness:.42,metalness:.03}));
- signBody.position.z=-.05;signBody.castShadow=true;signBody.receiveShadow=true;roofSign.add(signBody);
+ // Low-profile green learner-car roof board, matching the supplied Spanish "L prácticas" reference.
+ // The board carries a bespoke BuenDia silkscreen on both sides; the blue L panel stays at the right.
+ const roofSign=new THREE.Group();roofSign.name='BuenDia green AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.91,0);
+ const boardW=1.48,boardH=.34,boardD=.46,boardR=.13;
+ const boardShape=new THREE.Shape();
+ boardShape.moveTo(-boardW/2+boardR,-boardH/2);boardShape.lineTo(boardW/2-boardR,-boardH/2);
+ boardShape.quadraticCurveTo(boardW/2,-boardH/2,boardW/2,-boardH/2+boardR);
+ boardShape.lineTo(boardW/2,boardH/2-boardR);boardShape.quadraticCurveTo(boardW/2,boardH/2,boardW/2-boardR,boardH/2);
+ boardShape.lineTo(-boardW/2+boardR,boardH/2);boardShape.quadraticCurveTo(-boardW/2,boardH/2,-boardW/2,boardH/2-boardR);
+ boardShape.lineTo(-boardW/2,-boardH/2+boardR);boardShape.quadraticCurveTo(-boardW/2,-boardH/2,-boardW/2+boardR,-boardH/2);
+ const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.018}),new THREE.MeshPhysicalMaterial({color:'#174c35',roughness:.3,metalness:.12,clearcoat:.8}));
+ boardBody.position.z=-boardD/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
-  const signCanvas=document.createElement('canvas');signCanvas.width=1000;signCanvas.height=360;
-  const sg=signCanvas.getContext('2d');sg.clearRect(0,0,1000,360);
-  sg.fillStyle='#111111';sg.textAlign='center';sg.textBaseline='middle';sg.font='bold 92px Arial';sg.fillText('AUTOESCUELA',425,105);
-  sg.font='bold 112px Arial';sg.fillText('BUENDÍA',425,248);
-  sg.fillStyle='#123f8a';sg.fillRect(805,18,177,324);sg.strokeStyle='#ffffff';sg.lineWidth=8;sg.strokeRect(812,25,163,310);
-  sg.fillStyle='#ffffff';sg.font='bold 218px Arial';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('L',893,126);
-  sg.fillStyle='#e33c31';sg.font='bold 40px Arial';sg.fillText('PRÁCTICAS',893,276);
+  const signCanvas=document.createElement('canvas');signCanvas.width=1600;signCanvas.height=360;
+  const sg=signCanvas.getContext('2d');sg.clearRect(0,0,1200,360);
+  // Fine inset keyline and elegant white/gold BuenDia silkscreen on the long green section.
+  sg.strokeStyle='rgba(255,255,255,.82)';sg.lineWidth=5;sg.strokeRect(16,16,1568,328);
+  sg.fillStyle='#f7f5eb';sg.textAlign='center';sg.textBaseline='middle';
+  sg.font='600 74px Arial';sg.fillText('AUTOESCUELA',610,105);
+  sg.font='bold 126px Arial';sg.fillStyle='#fffdf5';sg.fillText('BuenDia',610,235);
+  sg.fillStyle='#e7b64e';sg.fillRect(400,307,420,7);
+  // Conventional blue learner panel and red PRÁCTICAS strip on the right.
+  sg.fillStyle='#154caa';sg.fillRect(1290,24,290,312);
+  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1300,34,270,292);
+  sg.fillStyle='#fff';sg.font='bold 205px Arial';sg.textAlign='center';sg.fillText('L',1435,178);
+  sg.fillStyle='#fff';sg.fillRect(1290,252,290,84);
+  sg.fillStyle='#d72f2f';sg.font='bold 43px Arial';sg.fillText('PRÁCTICAS',1435,296);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,side:THREE.DoubleSide});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#f8f8f3',side:THREE.DoubleSide});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.36),signMaterial);signFace.position.set(0,0,.071);roofSign.add(signFace);
- const reverseFace=signFace.clone();reverseFace.position.z=-.071;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.43,.30),signMaterial);signFace.position.set(0,0,boardD/2+.004);roofSign.add(signFace);
+ const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.004;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
   const shared=new Set();model.traverse(m=>{if(m.isMesh)shared.add(m.geometry);});
@@ -73,13 +86,20 @@ export function createPlayerCarRenderer(scene){
   // The downloaded Prelude GLB uses its own material labels and dimensions. Fit its body to the
   // existing player-car frame so physics, camera, wheel pivots and collision footprint stay unchanged.
   const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sourceSize=sourceBox.getSize(new THREE.Vector3()),sourceCentre=sourceBox.getCenter(new THREE.Vector3());
-  const fit=new THREE.Matrix4().makeScale(1.81/Math.max(.001,sourceSize.x),1.44/Math.max(.001,sourceSize.y),4.60/Math.max(.001,sourceSize.z));
-  const target=new THREE.Matrix4().makeTranslation(0,.91,0);fit.premultiply(target).multiply(new THREE.Matrix4().makeTranslation(-sourceCentre.x,-sourceCentre.y,-sourceCentre.z));
+  // This asset is Z-up with its nose along negative Y. Convert it to the game's Y-up,
+  // nose-towards-negative-Z frame, then fit width/height/length to the existing sedan envelope.
+  const sx=1.81/Math.max(.001,sourceSize.x),sy=1.44/Math.max(.001,sourceSize.z),sz=4.60/Math.max(.001,sourceSize.y);
+  const fit=new THREE.Matrix4().set(
+   -sx,0,0,sx*sourceCentre.x,
+   0,0,sy,.91-sy*sourceCentre.z,
+   0,sz,0,-sz*sourceCentre.y,
+   0,0,0,1
+  );
   const materialMap={Body:'paint',BlackGlass:'glass',Glass:'glass',Black:'black',Metal:'chrome',FrontLigts:'head',FrontLights:'head',RearLights:'tail',Orange:'tail'};
   gltf.scene.traverse(o=>{if(!o.isMesh)return;const raw=(o.material?.name||'').replace(/\.\d+$/,'');const name=materialMap[raw]||raw;
    // Keep the existing animated wheel assemblies. The GLB's wheel meshes would otherwise sit on top of them.
    if(raw==='Tire'||raw==='Wheel'||o.name.startsWith('Cylinder.004'))return;
-   const mat=byName.get(name);if(!mat)return;
+   const mat=byName.get(name);if(!mat)return;if(name==='paint')mat.color.set('#f5f5f0');
    const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,o.matrixWorld));for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
    if(!groups.has(name))groups.set(name,[]);groups.get(name).push(g.index?g.toNonIndexed():g);});
   if(!groups.has('paint'))return false;
