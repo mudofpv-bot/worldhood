@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - gta-mostoles-1.1
     paths:
       - "src/**"
       - "public/cities/**"
