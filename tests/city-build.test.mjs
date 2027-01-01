@@ -154,3 +154,9 @@ test('start points: snapped or exact, with heading, district, street and a defau
  assert.equal(defaultStartName({},landmarks),'Square');assert.equal(defaultStartName({defaultStart:'Quay'},landmarks),'Quay');
  assert.throws(()=>defaultStartName({defaultStart:'Pier'},landmarks),/not a start; the starts are: Square, Quay/);
 });
+
+
+test('generated traffic graph preserves roundabout identity for driving behaviour',()=>{
+ const source=fs.readFileSync('scripts/city-build.mjs','utf8');
+ assert.match(source,/roundabout:!walking&&t\.junction==='roundabout'/);
+});
