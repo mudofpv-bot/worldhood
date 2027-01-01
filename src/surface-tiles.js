@@ -43,7 +43,22 @@ export function surfaceTile(floats,water){
  if(typeof Worker==='undefined'||failed)return Promise.resolve(buildSurfaceTile(floats,water));
  if(!worker){
   try{worker=new Worker(new URL('./surface-worker.js',import.meta.url),{type:'module'});}catch{failed=true;return Promise.resolve(buildSurfaceTile(floats,water));}
-  worker.onmessage=({data})=>{const j=jobs.get(data.id);if(!j)return;jobs.delete(data.id);if(data.error)j.reject(Error(data.error));else j.resolve(deserialiseGeometry(data));};
+  worker.onmessage=({data})=>{
+   const j=jobs.get(data.id);if(!j)return;jobs.delete(data.id);
+   if(data.error){j.reject(Error(data.error));return;}
+   // A worker response is untrusted input: a failed/partial structured clone must never
+   // reach THREE.BufferAttribute, whose constructor reads array.byteLength and can stop
+   // the entire game when an attribute array is missing. Rebuild this tile on the main
+   // thread from the still-owned source buffer instead.
+   try{
+    if(!Array.isArray(data.attrs)||!data.attrs.length||data.attrs.some(a=>!ArrayBuffer.isView(a?.array)||!Number.isInteger(a.itemSize)||a.itemSize<1))
+     throw Error('Surface worker returned incomplete geometry attributes');
+    j.resolve(deserialiseGeometry(data));
+   }catch(error){
+    console.warn('Surface worker returned invalid geometry; rebuilding tile locally:',error?.message||error);
+    j.fallback();
+   }
+  };
   worker.onerror=e=>{failed=true;const pending=[...jobs.values()];jobs.clear();for(const j of pending)j.fallback();e.preventDefault?.();};
  }
  const style=(copenhagenStyle()?'copenhagen':'')+':'+cityEra();if(style!==sentStyle){worker.postMessage({style:{id:copenhagenStyle()?'copenhagen':'',era:cityEra()}});sentStyle=style;} // the worker's own copy of the city style
