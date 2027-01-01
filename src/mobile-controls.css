@@ -107,6 +107,7 @@
  body.mobile-controls-ready.driving #app .speed-unit{font-size:7px;line-height:1;color:#c5d4cb}
  body.mobile-controls-ready.driving #touch-controls{height:var(--mobile-pad);bottom:var(--mobile-bottom);z-index:25}
  body.mobile-controls-ready.driving #touch-controls .mobile-steering{width:var(--mobile-pad);height:var(--mobile-pad);min-height:var(--mobile-pad);flex:0 0 var(--mobile-pad)}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steering{transform:translateY(-16px)}
  body.mobile-controls-ready.driving #touch-controls .mobile-steer{opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
  body.mobile-controls-ready.driving #touch-controls .mobile-steer-ring,
  body.mobile-controls-ready.driving #touch-controls .mobile-steer-thumb{opacity:0;pointer-events:none}
