@@ -1,4 +1,5 @@
 name: Deploy GTA Móstoles 1.1 preview
+# Publish from main so GitHub Pages accepts the deployment; build the game branch.
 on:
   workflow_dispatch:
   push:
