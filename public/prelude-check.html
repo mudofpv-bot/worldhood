@@ -21,7 +21,7 @@ new GLTFLoader().load('./honda_prelude_4.glb',g=>{
  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
  model.position.sub(center);model.position.y+=size.y/2;
  const max=Math.max(size.x,size.y,size.z);camera.position.set(max*1.35,max*.9,max*1.55);camera.lookAt(0,size.y*.35,0);camera.near=max/100;camera.far=max*30;camera.updateProjectionMatrix();
- let meshes=0;const mats=new Set();model.traverse(o=>{if(o.isMesh){meshes++;for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m)mats.add(m.name||'(sin nombre)');}});
+ let meshes=0;const mats=new Set();model.traverse(o=>{if(o.isMesh){meshes++;for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m){mats.add(m.name||'(sin nombre)');if(m.name==='Body'){m.color.set('#f5f5f0');m.metalness=.12;m.roughness=.32;}}}});
  status.textContent='GLB cargado · '+meshes+' mallas · '+[...mats].join(', ')+' · dimensiones '+size.x.toFixed(2)+' × '+size.y.toFixed(2)+' × '+size.z.toFixed(2);
 },undefined,e=>{status.textContent='ERROR al cargar GLB: '+(e?.message||e);status.style.color='#ff9c9c';});
 function frame(){requestAnimationFrame(frame);renderer.render(scene,camera)}frame();
