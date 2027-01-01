@@ -1133,13 +1133,16 @@ $('sound-btn').addEventListener('click',async()=>{sound=!sound;peopleInteraction
 for(const id of ['view-btn','look-btn','sound-btn','zoom-in','zoom-out'])$(id).addEventListener('click',focusWorldControls);
 // Car radio: L (Shift+L back), the top-bar button, or a click or tap on the now-playing card (on touch screens the only way).
 // Every change, Radio off included, is remembered for the next drive.
-function paintMostolesRadio(){$('radio-label').textContent='Sobrinus';$('radio-station').textContent='RADIO MÓSTOLES · SOBRINUS';$('radio-track').textContent='Pulsa para abrir el reproductor y escuchar sus canciones';$('radio-track').title='Reproductor oficial de Sobrinus';$('radio-now').classList.remove('off');flashRadio();}
+function paintMostolesRadio(){$('radio-label').textContent='Sobrinus';$('radio-station').textContent='';$('radio-track').textContent='';$('radio-now').classList.remove('off');flashRadio();}
 function tuneRadio(step=1){if(city?.id==='mostoles'){openMostolesRadio();return;}if(!radio)return;radio.next(step);storeStation(radio.station);if(!sound)toast('Activa el sonido para escuchar la radio');}
-function openMostolesRadio(){const panel=$('mostoles-radio-player'),frame=$('mostoles-radio-frame');if(!panel||!frame)return;const opening=panel.hidden;panel.hidden=!opening;if(opening&&!frame.src)frame.src='https://www.youtube-nocookie.com/embed/videoseries?list=UUYdmDD4n4ziwiOQdQ9TyQzA&autoplay=1&rel=0';if(!opening)frame.src='';}
+function setMostolesTrack(step=0){mostolesTrackIndex=(mostolesTrackIndex+step+mostolesTracks.length)%mostolesTracks.length;const frame=$('mostoles-radio-frame'),title=$('mostoles-radio-title'),t=mostolesTracks[mostolesTrackIndex];if(title)title.textContent=t.title;if(frame)frame.src='https://www.youtube-nocookie.com/embed/videoseries?list=UUYdmDD4n4ziwiOQdQ9TyQzA&index='+(mostolesTrackIndex+1)+'&autoplay=1&rel=0';}
+function openMostolesRadio(){const panel=$('mostoles-radio-player'),frame=$('mostoles-radio-frame');if(!panel||!frame)return;const opening=panel.hidden;panel.hidden=!opening;if(opening){if(!frame.src)setMostolesTrack(0);}else frame.src='';}
 function flashRadio(){const c=$('radio-now');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
 $('radio-btn').addEventListener('click',()=>{tuneRadio(1);focusWorldControls();});
 $('radio-now').addEventListener('click',()=>{if(city?.id==='mostoles'){openMostolesRadio();}else tuneRadio(1);focusWorldControls();});
 $('mostoles-radio-close')?.addEventListener('click',()=>{const p=$('mostoles-radio-player'),f=$('mostoles-radio-frame');if(p)p.hidden=true;if(f)f.src='';});
+$('mostoles-radio-prev')?.addEventListener('click',()=>setMostolesTrack(-1));
+$('mostoles-radio-next')?.addEventListener('click',()=>setMostolesTrack(1));
 
 mobileControls=createMobileControls({
  keys,
