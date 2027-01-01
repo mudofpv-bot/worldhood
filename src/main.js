@@ -1683,9 +1683,10 @@ async function boot(){
    progress(98,'Ultimando los gráficos');{const shown=[];scene.traverse(o=>{if(!o.visible){o.visible=true;shown.push(o);}}); /* hidden things too (night lamps, rain, far versions): compiled now, not mid-drive */await Promise.race([compileShadersSafe(scene,camera).catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);for(const o of shown)o.visible=false;}
    progress(100,'¡Móstoles está listo!');
    ready=true;carGroup.visible=true;marker.visible=true;loadingScreen.ready(startPoint.name);
-   // Móstoles always uses the supplied Honda Prelude as the player's driving car. Load it only
-   // after the world is ready, so an unavailable GLB can never interrupt city startup.
-   if(city.id==='mostoles'){const preludeUrl=new URL(`honda_prelude_4.glb`,new URL(import.meta.env.BASE_URL,location.href)).href;playerCars.upgradeBody(preludeUrl).then(ok=>{if(ok)console.info('[BuenDia Prelude] Honda Prelude installed; BuenDia roof sign and driving physics retained.');else console.warn('[BuenDia Prelude] Honda GLB rejected; safe procedural fallback retained.');}).catch(e=>console.warn('[BuenDia Prelude] Could not load Honda GLB; safe procedural fallback retained:',e));}
+   // Temporarily isolate Honda GLB loading from city startup while diagnosing the
+   // byteLength crash. The procedural player car remains available; the GLB is preserved
+   // in public/ and can be tested independently at /prelude-check.html.
+   // Re-enable upgradeBody only after standalone GLB and full-game startup both pass.
    if(CINEMATIC)setTimeout(()=>{start();camera.layers.disable(1);let steerFrom=null;cinematic=createCinematic({ground:(x,z)=>{const g=groundAt(x,z);if(!inWaterPolygons(data.water,x,z))return g;const w=waterAt(x,z)??seaLevel();return w!==null&&w>g?w:g;}, /* over water: heights from the surface, not the bed */setCamera:p=>{inspectionCamera=p;},loaded:()=>!loadingTiles.size&&!uploads.size&&!peopleLoading&&!bakesPending(), /* the people baked before a shot plays: a bake mid-shot is a hitch */era:city.era,shots:pickShots(city.era,location.search),roads:()=>mobility?.roads,cars:()=>cineObstacles(car),clear:(x,z)=>!world?.buildings?.at(x,z),
     solid:(x,z,y)=>{const b=world?.cameraBuildings?.at(x,z);return !!b&&y<groundAt(x,z)+(b.height>2?Math.min(60,b.height):12)+.6;}, /* the lens stays out of houses (cinematic.js clearEye) */
     near:(()=>{let n=-1,index=null;const LENS=.9,round=it=>it.radius>0&&!it.rings; /* street objects within a metre of the lens: posts, signs, trunks, bins, stalls, parked cars */
