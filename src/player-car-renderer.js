@@ -82,43 +82,54 @@ export function createPlayerCarRenderer(scene){
   console.info('[BuenDia Prelude] Starting GLB load',url);
   const gltf=await new GLTFLoader().loadAsync(url),body=starter.userData.body;
   if(!body){console.error('[BuenDia Prelude] Starter body group not found',starter.userData);return false;}
-  const glbMaterials=new Set();gltf.scene.traverse(o=>{if(o.isMesh){const list=Array.isArray(o.material)?o.material:[o.material];for(const m of list)if(m)glbMaterials.add(m.name);}});
-  console.info('[BuenDia Prelude] GLB loaded', {meshes:glbMaterials.size,materials:[...glbMaterials],bodyChildren:body.children.length});
+  const glbMaterials=new Set(),sourceMeshes=[];
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o=>{if(o.isMesh){sourceMeshes.push(o);for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m)glbMaterials.add(m.name);}});
+  console.info('[BuenDia Prelude] GLB inspected',{meshCount:sourceMeshes.length,materials:[...glbMaterials],bodyChildren:body.children.length});
   const byName=new Map();for(const m of body.children)if(m.isMesh)byName.set(m.material.name,m.material);
-  for(const name of FINISHES)if(!byName.has(name))byName.set(name,finishMaterial()); // merged into the palette mesh below (consolidateCar)
-  const groups=new Map();gltf.scene.updateMatrixWorld(true);
-  // The downloaded Prelude GLB uses its own material labels and dimensions. Fit its body to the
-  // existing player-car frame so physics, camera, wheel pivots and collision footprint stay unchanged.
   const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sourceSize=sourceBox.getSize(new THREE.Vector3()),sourceCentre=sourceBox.getCenter(new THREE.Vector3());
-  // GLTFLoader delivers glTF assets in the glTF coordinate system (Y-up).
-  // Keep the vertical axis as Y and map the model's depth to the game's -Z-forward frame.
-  // Fit the downloaded body to the existing sedan envelope; wheel pivots and collision remain untouched.
-  const sx=1.81/Math.max(.001,sourceSize.x),sy=1.44/Math.max(.001,sourceSize.y),sz=4.60/Math.max(.001,sourceSize.z);
+  if(!sourceMeshes.length||sourceSize.x<.001||sourceSize.y<.001||sourceSize.z<.001){console.error('[BuenDia Prelude] Invalid GLB bounds',{sourceSize:sourceSize.toArray(),meshCount:sourceMeshes.length});return false;}
+  // glTF is Y-up and +Z-forward; the game is Y-up and -Z-forward.
+  // A 180-degree Y rotation flips X and Z together (no mirror reflection).
+  const sx=1.81/sourceSize.x,sy=1.44/sourceSize.y,sz=4.60/sourceSize.z;
   const fit=new THREE.Matrix4().set(
-   sx,0,0,-sx*sourceCentre.x,
+   -sx,0,0,sx*sourceCentre.x,
    0,sy,0,.895-sy*sourceCentre.y,
-   0,0,-sz, -sz*sourceCentre.z,
+   0,0,-sz,-sz*sourceCentre.z,
    0,0,0,1
   );
   const materialMap={Body:'paint',BlackGlass:'glass',Glass:'glass',Black:'black',Metal:'chrome',FrontLigts:'head',FrontLights:'head',RearLights:'tail',Orange:'tail'};
-  gltf.scene.traverse(o=>{if(!o.isMesh)return;const raw=(o.material?.name||'').replace(/\.\d+$/,'');const name=materialMap[raw]||raw;
-   // Keep the existing animated wheel assemblies. The GLB's wheel meshes would otherwise sit on top of them.
-   if(raw==='Tire'||raw==='Wheel'||o.name.startsWith('Cylinder.004'))return;
-   const mat=byName.get(name);if(!mat)return;if(name==='paint')mat.color.set('#f5f5f0');
-   const g=o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,o.matrixWorld));for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);
-   if(!groups.has(name))groups.set(name,[]);groups.get(name).push(g.index?g.toNonIndexed():g);});
-  console.info('[BuenDia Prelude] Mapped geometry groups',[...groups.keys()]);
-  if(!groups.has('paint')){console.error('[BuenDia Prelude] No paint group; keeping fallback body',{glbMaterials:[...glbMaterials],availableMaterials:[...byName.keys()]});return false;}
-  for(const m of [...body.children]){body.remove(m);m.geometry.dispose();}
-  const merged=[];for(const [name,gs] of groups){const mesh=new THREE.Mesh(mergeGeometries(gs),byName.get(name));mesh.name=name;mesh.userData.finish=name;mesh.castShadow=mesh.receiveShadow=true;body.add(mesh);merged.push(mesh.geometry);gs.forEach(g=>g.dispose());}
+  const replacementMeshes=[];
+  for(const source of sourceMeshes){
+   const rawName=(source.name||'').replace(/\.\d+$/,'');
+   const sourceMats=Array.isArray(source.material)?source.material:[source.material];
+   if(sourceMats.some(m=>['Tire','Wheel'].includes((m?.name||'').replace(/\.\d+$/,'')))||/wheel|tire/i.test(rawName))continue;
+   const sourceGeometry=source.geometry.clone();
+   sourceGeometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,source.matrixWorld));
+   for(const key of Object.keys(sourceGeometry.attributes))if(key!=='position'&&key!=='normal')sourceGeometry.deleteAttribute(key);
+   if(!sourceGeometry.attributes.normal)sourceGeometry.computeVertexNormals();
+   const sourceGroups=sourceGeometry.groups.length?sourceGeometry.groups:[{start:0,count:sourceGeometry.index?sourceGeometry.index.count:sourceGeometry.attributes.position.count,materialIndex:0}];
+   for(const group of sourceGroups){
+    const original=sourceMats[group.materialIndex]||sourceMats[0],raw=(original?.name||'').replace(/\.\d+$/,''),finish=materialMap[raw]||raw;
+    const material=byName.get(finish);if(!material)continue;
+    const geometry=sourceGeometry.clone();geometry.clearGroups();
+    if(sourceGeometry.index)geometry.setIndex(sourceGeometry.index.array.slice(group.start,group.start+group.count));
+    else {const pos=sourceGeometry.attributes.position;const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
+    if(finish==='paint')material.color.set('#f5f5f0');
+    const mesh=new THREE.Mesh(geometry,material);mesh.name='Prelude '+finish;mesh.userData.finish=finish;mesh.castShadow=mesh.receiveShadow=true;body.add(mesh);replacementMeshes.push(mesh);
+   }
+   sourceGeometry.dispose();
+  }
+  console.info('[BuenDia Prelude] Prepared source meshes',{count:replacementMeshes.length,materials:[...glbMaterials]});
+  if(!replacementMeshes.some(m=>m.userData.finish==='paint')){for(const m of replacementMeshes){body.remove(m);m.geometry.dispose();}console.error('[BuenDia Prelude] No paint geometry found; fallback retained',{materials:[...glbMaterials]});return false;}
+  for(const m of [...body.children])if(!replacementMeshes.includes(m)){body.remove(m);m.geometry.dispose();}
   // Keep the bespoke BuenDia roof board out of vehicle material consolidation: its canvas silkscreen
   // must retain its own transparent texture and must never be folded into the car-finish palette.
   const roofParent=roofSign.parent,roofIndex=roofParent?roofParent.children.indexOf(roofSign):-1;
   if(roofParent)roofParent.remove(roofSign);
   consolidateCar(starter);
   if(roofParent){roofParent.add(roofSign);if(roofIndex>=0){roofParent.children.splice(roofParent.children.indexOf(roofSign),1);roofParent.children.splice(Math.min(roofIndex,roofParent.children.length),0,roofSign);}}
-  const before=[];starter.traverse(o=>{if(o.isMesh&&!merged.includes(o.geometry))before.push(o.geometry);});
-  first.damage=createVehicleDamage(starter);const live=new Set();starter.traverse(o=>{if(o.isMesh)live.add(o.geometry);});[...merged,...before].forEach(g=>{if(!live.has(g))g.dispose();}); // damage replaced these with its own clones (the old damage's clones too)
+  first.damage=createVehicleDamage(starter);
   console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
  }};
