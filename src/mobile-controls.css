@@ -95,7 +95,7 @@
   width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
   object-fit:cover!important;aspect-ratio:1/1!important;border-radius:50%!important;clip-path:circle(50%)!important;background:#17251f!important
  }
- body.mobile-controls-ready.driving #app .dashboard .minimap-caption{display:block!important;position:absolute;left:-4px;right:-4px;top:-29px;white-space:nowrap;overflow:visible;text-align:center;color:#fff;font:900 19px/1 'Arial Black',Impact,sans-serif;letter-spacing:1px;text-shadow:2px 2px 0 #161616,-1px -1px 0 #161616,1px -1px 0 #161616,-1px 1px 0 #161616,0 3px 5px #000b}
+ body.mobile-controls-ready.driving #app .dashboard .minimap-caption{display:block!important;position:absolute!important;left:0!important;right:0!important;top:calc(var(--mobile-top) + 1px)!important;width:96px!important;white-space:nowrap!important;overflow:visible!important;text-align:center!important;color:#fff!important;font-family:Impact,Haettenschweiler,'Arial Narrow Bold','Arial Black',sans-serif!important;font-size:23px!important;font-weight:900!important;font-style:italic!important;line-height:1!important;letter-spacing:-.4px!important;-webkit-text-stroke:1px #111!important;text-shadow:2px 2px 0 #111,-2px 2px 0 #111,2px -2px 0 #111,-2px -2px 0 #111,0 3px 5px #000b!important}
  body.mobile-controls-ready.driving #app .dashboard .minimap-caption span{display:none}
  body.mobile-controls-ready.driving #app .dashboard .journey,
  body.mobile-controls-ready.driving #app .dashboard .controls-hint{display:none!important}
