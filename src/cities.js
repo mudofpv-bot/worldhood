@@ -14,7 +14,8 @@ export function registerCities(list=[]){for(const c of list)if(c?.id&&!CITIES[c.
 
 // Every runtime data URL goes through dataUrl so a city's files live under its own root.
 let dataRoot=CITIES[DEFAULT_CITY].dataRoot;
-export const dataUrl=path=>`${import.meta.env.BASE_URL}${dataRoot.replace(/^\/+/, '')}/${path}`;
+const appBase=import.meta.env?.BASE_URL||'/';
+export const dataUrl=path=>`${appBase}${dataRoot.replace(/^\/+/, '')}/${path}`;
 export function useCity(city){dataRoot=city.dataRoot;return city;}
 
 // "Töölö (National Opera)" → "toolo-national-opera"
