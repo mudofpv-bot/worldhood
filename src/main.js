@@ -1133,11 +1133,13 @@ $('sound-btn').addEventListener('click',async()=>{sound=!sound;peopleInteraction
 for(const id of ['view-btn','look-btn','sound-btn','zoom-in','zoom-out'])$(id).addEventListener('click',focusWorldControls);
 // Car radio: L (Shift+L back), the top-bar button, or a click or tap on the now-playing card (on touch screens the only way).
 // Every change, Radio off included, is remembered for the next drive.
-function paintMostolesRadio(){const t=mostolesTracks[mostolesTrackIndex];$('radio-label').textContent='Radio Móstoles';$('radio-station').textContent='RADIO MÓSTOLES · SOBRINUS';$('radio-track').textContent=t.title+' · Toca para escuchar en YouTube';$('radio-track').title=t.title;$('radio-now').classList.remove('off');flashRadio();}
-function tuneRadio(step=1){if(city?.id==='mostoles'){mostolesTrackIndex=(mostolesTrackIndex+step+mostolesTracks.length)%mostolesTracks.length;paintMostolesRadio();return;}if(!radio)return;radio.next(step);storeStation(radio.station);if(!sound)toast('Activa el sonido para escuchar la radio');}
+function paintMostolesRadio(){$('radio-label').textContent='Sobrinus';$('radio-station').textContent='RADIO MÓSTOLES · SOBRINUS';$('radio-track').textContent='Pulsa para abrir el reproductor y escuchar sus canciones';$('radio-track').title='Reproductor oficial de Sobrinus';$('radio-now').classList.remove('off');flashRadio();}
+function tuneRadio(step=1){if(city?.id==='mostoles'){openMostolesRadio();return;}if(!radio)return;radio.next(step);storeStation(radio.station);if(!sound)toast('Activa el sonido para escuchar la radio');}
+function openMostolesRadio(){const panel=$('mostoles-radio-player'),frame=$('mostoles-radio-frame');if(!panel||!frame)return;panel.hidden=false;if(!frame.src)frame.src='https://www.youtube-nocookie.com/embed/videoseries?list=UUYdmDD4n4ziwiOQdQ9TyQzA&autoplay=1&rel=0';}
 function flashRadio(){const c=$('radio-now');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
 $('radio-btn').addEventListener('click',()=>{tuneRadio(1);focusWorldControls();});
-$('radio-now').addEventListener('click',()=>{if(city?.id==='mostoles'){window.open(mostolesTracks[mostolesTrackIndex].url,'_blank','noopener');}else tuneRadio(1);focusWorldControls();});
+$('radio-now').addEventListener('click',()=>{if(city?.id==='mostoles'){openMostolesRadio();}else tuneRadio(1);focusWorldControls();});
+$('mostoles-radio-close')?.addEventListener('click',()=>{const p=$('mostoles-radio-player'),f=$('mostoles-radio-frame');if(p)p.hidden=true;if(f)f.src='';});
 
 mobileControls=createMobileControls({
  keys,
