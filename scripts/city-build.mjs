@@ -21,6 +21,7 @@ import {usableBusPaths} from '../src/bus-simulation.js';
 import {addBusLanes} from './bus-lanes.mjs';
 import {routePoint} from '../src/mobility.js';
 import {surfaceRecord} from '../src/surface-streaming.js';
+import {roadWidth,trafficLaneOffset} from '../src/road-widths.js';
 import {keepWay,passage,collisionFootprints} from './city-footprints.mjs';
 import {buildArgs,overpass as overpassQuery,overpassSettings,fetchTransit,beginStage,carryOver,keepRegistered,parseStarts,placeStart,defaultStartName} from './city-build-tools.mjs';
 
@@ -129,13 +130,14 @@ const nodes=new Map(),highwayWays=[];
 for(const e of ways.elements){if(e.type==='node')nodes.set(e.id,local(e.lon,e.lat));else if(e.type==='way')highwayWays.push(e);}
 const CAR={motorway:16,trunk:14,primary:12,secondary:10,tertiary:8.5,unclassified:6.5,residential:6.5,living_street:5.5,service:4.5,motorway_link:7,trunk_link:7,primary_link:7,secondary_link:7,tertiary_link:6.5};
 const WALK={footway:3,pedestrian:6,path:2.2,cycleway:2.8,steps:2.5,track:3};
+const widthOf=t=>roadWidth(t,def.roadWidths,CAR,WALK);
 const use=new Map();for(const w of highwayWays)for(const n of w.nodes)use.set(n,(use.get(n)||0)+1);
 // Building passages and covered streets stay as ground (cut through the collision footprints below); tunnels go.
 const passages=new Set();
 for(const w of highwayWays){
  const t=w.tags||{};if(!keepWay(t))continue;
  const line=w.nodes.map(n=>nodes.get(n)).filter(Boolean);if(line.length<2)continue;
- const width=parseFloat(t.width)||CAR[t.highway]||WALK[t.highway];if(!width)continue;
+ const width=widthOf(t);if(!width)continue;
  const bridge=t.bridge&&t.bridge!=='no'?' (Silta)':'';
  const item={id:`osm-way-${w.id}`,name:t.name||'',kind:(CAR[t.highway]?(t.highway==='service'?'Ajorata, muu':'Ajorata'):(t.highway==='cycleway'?'Erotettu pyörätie':'Jalkakäytävä'))+bridge,material:surfaceMaterial(t.surface)};
  for(const rings of bufferLine(line,width)){const piece={...item,rings,bbox:bounds(rings)};(CAR[t.highway]?city.roads:city.pavement).push(piece);if(passage(t))passages.add(piece);}
@@ -153,7 +155,7 @@ function graph(walking){
   const crossing=walking&&(t.footway==='crossing'||t.highway==='crossing');
   let run=[w.nodes[0]];
   const flush=()=>{const pts=run.map(n=>nodes.get(n)).filter(Boolean);if(pts.length<2)return;let length=0;for(let i=1;i<pts.length;i++)length+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(length<.5)return;
-   const add=(from,to,p)=>{const end=p.at(-1);let signal=-1,best=27;signals.forEach((s,i)=>{const d=Math.hypot(s.p[0]-end[0],s.p[1]-end[1]);if(d<best){best=d;signal=i;}});out.edges.push({from,to,points:p,length:+length.toFixed(2),lane:walking?0:oneway?.35:Math.max(1.45,(CAR[t.highway]||6.5)/4),crossing,signal});};
+   const add=(from,to,p)=>{const end=p.at(-1);let signal=-1,best=27;signals.forEach((s,i)=>{const d=Math.hypot(s.p[0]-end[0],s.p[1]-end[1]);if(d<best){best=d;signal=i;}});out.edges.push({from,to,points:p,length:+length.toFixed(2),lane:walking?0:oneway?.35:trafficLaneOffset(widthOf(t),oneway),crossing,signal});};
    const a=nodeId(run[0]),b=nodeId(run.at(-1));if(a===b)return;
    if(walking||!oneway||!reverse)add(a,b,pts);if(walking||!oneway||reverse)add(b,a,[...pts].reverse());};
   for(let i=1;i<w.nodes.length;i++){run.push(w.nodes[i]);if(use.get(w.nodes[i])>1&&i<w.nodes.length-1){flush();run=[w.nodes[i]];}}
