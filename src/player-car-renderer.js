@@ -16,38 +16,44 @@ export function createPlayerCarRenderer(scene){
  // Terrain pitch/roll are measured in the car's frame, then turned by heading.
  active.rotation.order='YXZ';
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
- // Low-profile green learner-car roof board, matching the supplied Spanish "L prácticas" reference.
- // The board carries a bespoke BuenDia silkscreen on both sides; the blue L panel stays at the right.
+ // Low-profile flared green roof board, based on the supplied Spanish "L prácticas" sign.
+ // Both long sides carry the same refined BuenDia silkscreen; the blue learner panel stays at the right.
  const roofSign=new THREE.Group();roofSign.name='BuenDia green AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.91,0);
- const boardW=1.48,boardH=.34,boardD=.46,boardR=.13;
+ const boardW=1.52,boardH=.38,boardD=.48;
  const boardShape=new THREE.Shape();
- boardShape.moveTo(-boardW/2+boardR,-boardH/2);boardShape.lineTo(boardW/2-boardR,-boardH/2);
- boardShape.quadraticCurveTo(boardW/2,-boardH/2,boardW/2,-boardH/2+boardR);
- boardShape.lineTo(boardW/2,boardH/2-boardR);boardShape.quadraticCurveTo(boardW/2,boardH/2,boardW/2-boardR,boardH/2);
- boardShape.lineTo(-boardW/2+boardR,boardH/2);boardShape.quadraticCurveTo(-boardW/2,boardH/2,-boardW/2,boardH/2-boardR);
- boardShape.lineTo(-boardW/2,-boardH/2+boardR);boardShape.quadraticCurveTo(-boardW/2,-boardH/2,-boardW/2+boardR,-boardH/2);
- const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.018}),new THREE.MeshPhysicalMaterial({color:'#174c35',roughness:.3,metalness:.12,clearcoat:.8}));
+ boardShape.moveTo(-boardW/2,-boardH/2);
+ boardShape.lineTo(boardW/2,-boardH/2);
+ boardShape.lineTo(boardW*.43,boardH*.30);
+ boardShape.quadraticCurveTo(boardW*.41,boardH/2,boardW*.32,boardH/2);
+ boardShape.lineTo(-boardW*.32,boardH/2);
+ boardShape.quadraticCurveTo(-boardW*.41,boardH/2,-boardW*.43,boardH*.30);
+ boardShape.closePath();
+ const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#174c35',roughness:.28,metalness:.1,clearcoat:1,clearcoatRoughness:.22}));
  boardBody.position.z=-boardD/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody);
+ // A slim darker-green lower lip gives the sign the broad, flared foot of a real roof board.
+ const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW+.035,.035,boardD+.025),new THREE.MeshPhysicalMaterial({color:'#0d3927',roughness:.34,metalness:.08,clearcoat:.55}));
+ lowerLip.position.y=-boardH*.43;lowerLip.castShadow=true;roofSign.add(lowerLip);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
-  const signCanvas=document.createElement('canvas');signCanvas.width=1600;signCanvas.height=360;
-  const sg=signCanvas.getContext('2d');sg.clearRect(0,0,1200,360);
-  // Fine inset keyline and elegant white/gold BuenDia silkscreen on the long green section.
-  sg.strokeStyle='rgba(255,255,255,.82)';sg.lineWidth=5;sg.strokeRect(16,16,1568,328);
-  sg.fillStyle='#f7f5eb';sg.textAlign='center';sg.textBaseline='middle';
-  sg.font='600 74px Arial';sg.fillText('AUTOESCUELA',610,105);
-  sg.font='bold 126px Arial';sg.fillStyle='#fffdf5';sg.fillText('BuenDia',610,235);
-  sg.fillStyle='#e7b64e';sg.fillRect(400,307,420,7);
-  // Conventional blue learner panel and red PRÁCTICAS strip on the right.
-  sg.fillStyle='#154caa';sg.fillRect(1290,24,290,312);
-  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1300,34,270,292);
-  sg.fillStyle='#fff';sg.font='bold 205px Arial';sg.textAlign='center';sg.fillText('L',1435,178);
-  sg.fillStyle='#fff';sg.fillRect(1290,252,290,84);
-  sg.fillStyle='#d72f2f';sg.font='bold 43px Arial';sg.fillText('PRÁCTICAS',1435,296);
-  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+  const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=420;
+  const sg=signCanvas.getContext('2d');
+  // Fine double keyline, restrained gold accent and elegant serif wordmark, silk-screened in warm ivory.
+  sg.strokeStyle='rgba(246,244,226,.86)';sg.lineWidth=5;sg.strokeRect(18,18,1764,384);
+  sg.strokeStyle='rgba(218,181,103,.9)';sg.lineWidth=2;sg.strokeRect(29,29,1742,362);
+  sg.textAlign='center';sg.textBaseline='middle';
+  sg.fillStyle='#f7f3e7';sg.font='600 70px Georgia, serif';sg.fillText('AUTOESCUELA',690,112);
+  sg.fillStyle='#fffdf4';sg.font='italic 700 150px Georgia, serif';sg.fillText('BuenDia',690,255);
+  sg.strokeStyle='#d9b66f';sg.lineWidth=7;sg.beginPath();sg.moveTo(420,354);sg.quadraticCurveTo(690,375,960,354);sg.stroke();
+  // Official learner panel: cobalt blue L and a white strip with red PRÁCTICAS lettering.
+  sg.fillStyle='#154caa';sg.fillRect(1450,30,320,360);
+  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1460,40,300,340);
+  sg.fillStyle='#fff';sg.font='bold 238px Arial, sans-serif';sg.fillText('L',1610,202);
+  sg.fillStyle='#fff';sg.fillRect(1450,286,320,104);
+  sg.fillStyle='#c92e32';sg.font='bold 45px Arial, sans-serif';sg.fillText('PRÁCTICAS',1610,338);
+  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,side:THREE.DoubleSide});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#f8f8f3',side:THREE.DoubleSide});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.43,.30),signMaterial);signFace.position.set(0,0,boardD/2+.004);roofSign.add(signFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.47,.34),signMaterial);signFace.position.set(0,0,boardD/2+.004);roofSign.add(signFace);
  const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.004;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
