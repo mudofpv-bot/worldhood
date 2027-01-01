@@ -182,6 +182,15 @@ let birds=null,birdColonies=[],crowd=null; // gulls, pigeons, crows and sparrows
 let cyclists,cyclistRenderer,npcScooters,npcScooterRenderer,buses,police,policeRenderer,roadblock; // shared riders and police in every city
 let distance=0,viewSpan=150,desiredSpan=150,lastTime=0,lastUI=0,lastTile=0,lastToast=0,toastTimer,areaLabel;
 let sound=false,audioContext,oscillator,gain,mobileControls=null,soundscape=null,mostolesMusic=null,audioFault=false,radio=null;
+const mostolesTracks=[
+ {title:'La Loba',url:'https://www.youtube.com/@Sobrinus'},
+ {title:'Dodecasílabo',url:'https://www.youtube.com/watch?v=NYONUCGBglM'},
+ {title:'La noche me domina',url:'https://www.youtube.com/@Sobrinus'},
+ {title:'Es evidente',url:'https://www.youtube.com/@Sobrinus'},
+ {title:'Si me escuchas (directo)',url:'https://www.youtube.com/watch?v=mWOsj_phb8E'},
+ {title:'La música es un dios',url:'https://www.youtube.com/@Sobrinus'}
+];
+let mostolesTrackIndex=0;
 let startPicker=null,previewVersion=0,previewing=false,startAfterPreview=false; // the ‹ › starting-point picker on the welcome card
 onGameStop(()=>{surfaceStreamer?.dispose();extensionStreamer?.dispose();mobileControls?.release();keys.clear();paused=true;peopleInteraction?.dispose();gullEncounter.reset();birds?.clearEncounter();marketShopRenderer?.dispose();audioContext?.suspend().catch(()=>{});});
 const scene=new THREE.Scene();
@@ -1117,9 +1126,11 @@ $('sound-btn').addEventListener('click',async()=>{sound=!sound;peopleInteraction
 for(const id of ['view-btn','look-btn','sound-btn','zoom-in','zoom-out'])$(id).addEventListener('click',focusWorldControls);
 // Car radio: L (Shift+L back), the top-bar button, or a click or tap on the now-playing card (on touch screens the only way).
 // Every change, Radio off included, is remembered for the next drive.
-function tuneRadio(step=1){if(!radio)return;radio.next(step);storeStation(radio.station);if(!sound)toast('Turn the sound on to hear the radio');}
-function flashRadio(){const c=$('radio-now');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');} // restarts the card's glow
-for(const id of ['radio-btn','radio-now'])$(id).addEventListener('click',()=>{tuneRadio();focusWorldControls();});
+function paintMostolesRadio(){const t=mostolesTracks[mostolesTrackIndex];$('radio-label').textContent='Radio Móstoles';$('radio-station').textContent='RADIO MÓSTOLES · SOBRINUS';$('radio-track').textContent=t.title+' · Toca para escuchar en YouTube';$('radio-track').title=t.title;$('radio-now').classList.remove('off');flashRadio();}
+function tuneRadio(step=1){if(city?.id==='mostoles'){mostolesTrackIndex=(mostolesTrackIndex+step+mostolesTracks.length)%mostolesTracks.length;paintMostolesRadio();return;}if(!radio)return;radio.next(step);storeStation(radio.station);if(!sound)toast('Activa el sonido para escuchar la radio');}
+function flashRadio(){const c=$('radio-now');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
+$('radio-btn').addEventListener('click',()=>{tuneRadio(1);focusWorldControls();});
+$('radio-now').addEventListener('click',()=>{if(city?.id==='mostoles'){window.open(mostolesTracks[mostolesTrackIndex].url,'_blank','noopener');}else tuneRadio(1);focusWorldControls();});
 
 mobileControls=createMobileControls({
  keys,
@@ -1317,11 +1328,11 @@ function frame(now){
  if(ready)speciesTrees?.update(focus,{high:camera.position.y-groundAt(focus.x,focus.z)>22}); // every frame (cheap until the focus moves 8 m): waiting for tile loads made near trees pop in late
  if(now-lastTile>1200&&ready&&!switchingStart){surfaceStreamer?.update(car,{radius:1000,aheadSeconds:12});if(started)surfaceStreamer?.evictFar(car,1700,m=>{if(m){cityModel.remove(m);surfaceMeshes.delete(m);m.geometry.dispose();}}); /* street surfaces far behind are unloaded (they reload on return): memory stayed growing with exploration */extensionStreamer?.update(car);updateTiles().catch(handleTileError);lastTile=now;}
  // The radio plays while you drive today's car with the sound on, and its now-playing card is on screen exactly then.
- const radioOn=!!radio&&sound&&started&&!paused&&!mapOpen&&travel?.mode==='car'&&city?.id==='copenhagen';
+ const radioOn=(city?.id==='mostoles'||!!radio&&sound&&city?.id==='copenhagen')&&started&&!paused&&!mapOpen&&travel?.mode==='car';
  {const c=$('radio-now'),shown=radioOn||cineRadio;if(c.hidden===shown){c.hidden=!shown;if(shown)flashRadio();}} /* ?cinematic's radio shot shows the card (silent unless the sound is on) */
  // Sound never stops the game: an audio error (a browser's Web Audio quirk) is logged once and that frame's sound skipped.
  try{
- radio?.update(dt,{on:radioOn}); // getting in announces the station: the card shows what is on
+ if(city?.id==='copenhagen')radio?.update(dt,{on:radioOn});else if(city?.id==='mostoles'&&radioOn)paintMostolesRadio(); // opens the selected official Sobrinus recording
  if(soundscape)soundscape.update(dt,{enabled:sound&&started&&!paused&&!mapOpen,speed:car?.speed||0,mode:travel?.mode,throttle:keys.has('KeyW')||keys.has('ArrowUp')?1:0,musicOff:!!radio?.playing});
   mostolesMusic?.update(sound&&started&&!paused&&!mapOpen&&city?.id==='mostoles');
  if(gain){gain.gain.setTargetAtTime(sound&&started&&travel?.mode==='car'&&!paused&&!mapOpen&&!soundscape?.013:0,audioContext.currentTime,.12);oscillator.frequency.setTargetAtTime(42+Math.abs(car?.speed||0)*5,audioContext.currentTime,.1);}
@@ -1543,7 +1554,7 @@ async function boot(){
     if(st.people.length){const cx=st.people.reduce((a,p)=>a+p.x,0)/st.people.length,cz=st.people.reduce((a,p)=>a+p.z,0)/st.people.length;cafeGuests=createInstancedPeople(st.people,{name:'Market people',center:{x:cx,z:cz},seed:1760});cityModel.add(cafeGuests.group);}}}
    {const rd=railData&&await railData;if(rd){cityModel.add(createRails(rd).group);trains=createTrains(rd);cityModel.add(trains.group);}}
    {const cm=cycleMarkData&&await cycleMarkData;if(cm?.marks?.length)cityModel.add(createCycleMarks(cm.marks));}
-   {radio?.dispose();radio=null;const rd=radioData&&await radioData;if(rd?.stations?.length){let shown='';const label=()=>{const s=radio.station?radio.stations[radio.station-1]:null;$('radio-label').textContent=s?s.name:'Radio off';};
+   {radio?.dispose();radio=null;const rd=radioData&&await radioData;if(city.id==='mostoles'){mostolesTrackIndex=0;$('radio-btn').hidden=false;paintMostolesRadio();}else if(rd?.stations?.length){let shown='';const label=()=>{const s=radio.station?radio.stations[radio.station-1]:null;$('radio-label').textContent=s?s.name:'Radio off';};
     // The now-playing card (on screen while the radio is on: frame loop) and the top-bar label. A long CC BY credit is
     // clamped to two lines on the card, so all of it is in the tooltip too. A new station name makes the card glow.
     const paint=(name,sub='')=>{$('radio-station').textContent=name;const t=$('radio-track');t.textContent=sub;t.title=sub;$('radio-now').classList.toggle('off',!radio.station);label();if(name!==shown){shown=name;flashRadio();}};
