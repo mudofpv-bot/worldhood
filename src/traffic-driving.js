@@ -27,4 +27,4 @@ export const edgeCruise=(edge,cruise)=>edge?.speed?Math.min(edge.speed/3.6,cruis
 export const approachCruise=(cruise,next,base,remaining)=>next?.speed?Math.min(cruise,Math.sqrt(edgeCruise(next,base)**2+7*Math.max(0,remaining-2))):cruise;
 export const edgeTopSpeed=(edge,top)=>edge?.speed?Math.max(top,edge.speed/3.6):top;
 // Multi-lane carriageways (edge.laneOffsets): each car keeps to one lane of its own.
-export const carLane=(edge,id)=>edge.laneOffsets?.length?edge.laneOffsets[id%edge.laneOffsets.length]:edge.lane;
+export const carLane=(edge,id)=>edge?.roundabout?0:edge?.laneOffsets?.length?edge.laneOffsets[((Number.isFinite(id)?Math.abs(Math.trunc(id)):0)%edge.laneOffsets.length)]:edge?.lane??0;
