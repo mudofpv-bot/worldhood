@@ -183,7 +183,7 @@ let cyclists,cyclistRenderer,npcScooters,npcScooterRenderer,buses,police,policeR
 let distance=0,viewSpan=150,desiredSpan=150,lastTime=0,lastUI=0,lastTile=0,lastToast=0,toastTimer,areaLabel;
 let sound=false,audioContext,oscillator,gain,mobileControls=null,soundscape=null,mostolesMusic=null,audioFault=false,radio=null;
 const mostolesTracks=[
- {title:"Regresión",videoId:"c6bZqgYlXTs"},
+ {title:"Regresión",videoId:"15vtGi9ftBE"},
  {title:"Pitufa",query:"Sobrinus Pitufa canción"},
  {title:"Suerte",query:"Sobrinus Suerte canción"},
  {title:"Jésmar",query:"Sobrinus Jésmar canción"},
@@ -1346,7 +1346,7 @@ function frame(now){
  try{
  if(city?.id==='copenhagen')radio?.update(dt,{on:radioOn});else if(city?.id==='mostoles'&&radioOn)paintMostolesRadio(); // opens the selected official Sobrinus recording
  if(soundscape)soundscape.update(dt,{enabled:sound&&started&&!paused&&!mapOpen,speed:car?.speed||0,mode:travel?.mode,throttle:keys.has('KeyW')||keys.has('ArrowUp')?1:0,musicOff:!!radio?.playing});
-  mostolesMusic?.update(sound&&started&&!paused&&!mapOpen&&city?.id==='mostoles');
+  mostolesMusic?.update(sound&&started&&!paused&&!mapOpen&&city?.id==='mostoles'&&$('mostoles-radio-player').hidden);
  if(gain){gain.gain.setTargetAtTime(sound&&started&&travel?.mode==='car'&&!paused&&!mapOpen&&!soundscape?.013:0,audioContext.currentTime,.12);oscillator.frequency.setTargetAtTime(42+Math.abs(car?.speed||0)*5,audioContext.currentTime,.1);}
  policeRenderer?.audio(audioContext,sound&&started&&!paused&&!mapOpen&&(!police?.busted||!finale.ended));
  birds?.audio(audioContext,sound&&started&&!paused&&!mapOpen,car,frameMs/1000);
