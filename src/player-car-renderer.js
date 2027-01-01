@@ -90,13 +90,14 @@ export function createPlayerCarRenderer(scene){
   // The downloaded Prelude GLB uses its own material labels and dimensions. Fit its body to the
   // existing player-car frame so physics, camera, wheel pivots and collision footprint stay unchanged.
   const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sourceSize=sourceBox.getSize(new THREE.Vector3()),sourceCentre=sourceBox.getCenter(new THREE.Vector3());
-  // This asset is Z-up with its nose along negative Y. Convert it to the game's Y-up,
-  // nose-towards-negative-Z frame, then fit width/height/length to the existing sedan envelope.
-  const sx=1.81/Math.max(.001,sourceSize.x),sy=1.44/Math.max(.001,sourceSize.z),sz=4.60/Math.max(.001,sourceSize.y);
+  // GLTFLoader delivers glTF assets in the glTF coordinate system (Y-up).
+  // Keep the vertical axis as Y and map the model's depth to the game's -Z-forward frame.
+  // Fit the downloaded body to the existing sedan envelope; wheel pivots and collision remain untouched.
+  const sx=1.81/Math.max(.001,sourceSize.x),sy=1.44/Math.max(.001,sourceSize.y),sz=4.60/Math.max(.001,sourceSize.z);
   const fit=new THREE.Matrix4().set(
-   -sx,0,0,sx*sourceCentre.x,
-   0,0,sy,.91-sy*sourceCentre.z,
-   0,sz,0,-sz*sourceCentre.y,
+   sx,0,0,-sx*sourceCentre.x,
+   0,sy,0,.895-sy*sourceCentre.y,
+   0,0,-sz, -sz*sourceCentre.z,
    0,0,0,1
   );
   const materialMap={Body:'paint',BlackGlass:'glass',Glass:'glass',Black:'black',Metal:'chrome',FrontLigts:'head',FrontLights:'head',RearLights:'tail',Orange:'tail'};
