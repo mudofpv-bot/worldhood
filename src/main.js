@@ -183,19 +183,18 @@ let cyclists,cyclistRenderer,npcScooters,npcScooterRenderer,buses,police,policeR
 let distance=0,viewSpan=150,desiredSpan=150,lastTime=0,lastUI=0,lastTile=0,lastToast=0,toastTimer,areaLabel;
 let sound=false,audioContext,oscillator,gain,mobileControls=null,soundscape=null,mostolesMusic=null,audioFault=false,radio=null;
 const mostolesTracks=[
- {title:"Pitufa",url:"https://www.youtube.com/results?search_query=Sobrinus%20Pitufa"},
- {title:"Luna",url:"https://www.youtube.com/results?search_query=Sobrinus%20Luna"},
- {title:"Suerte",url:"https://www.youtube.com/results?search_query=Sobrinus%20Suerte"},
- {title:"Criminal",url:"https://www.youtube.com/results?search_query=Sobrinus%20Criminal"},
- {title:"Mona Lisa",url:"https://www.youtube.com/results?search_query=Sobrinus%20Mona%20Lisa"},
- {title:"Sirena de Charca",url:"https://www.youtube.com/results?search_query=Sobrinus%20Sirena%20de%20Charca"},
- {title:"Discoteka Beat",url:"https://www.youtube.com/results?search_query=Sobrinus%20Discoteka%20Beat"},
- {title:"Ámame Si",url:"https://www.youtube.com/results?search_query=Sobrinus%20%C3%81mame%20Si"},
- {title:"La Loba",url:"https://www.youtube.com/results?search_query=Sobrinus%20La%20Loba"},
- {title:"La noche me domina",url:"https://www.youtube.com/results?search_query=Sobrinus%20La%20noche%20me%20domina"},
- {title:"La música es un Dios",url:"https://www.youtube.com/results?search_query=Sobrinus%20La%20m%C3%BAsica%20es%20un%20Dios"},
- {title:"Quiérete",url:"https://www.youtube.com/results?search_query=Sobrinus%20Qui%C3%A9rete"},
- {title:"Reina de la Miel",url:"https://www.youtube.com/results?search_query=Sobrinus%20Reina%20de%20la%20Miel"}
+ {title:"Regresión",query:"Sobrinus Regresión canción"},
+ {title:"Pitufa",query:"Sobrinus Pitufa canción"},
+ {title:"Suerte",query:"Sobrinus Suerte canción"},
+ {title:"Jésmar",query:"Sobrinus Jésmar canción"},
+ {title:"Luna",query:"Sobrinus Luna canción"},
+ {title:"Criminal",query:"Sobrinus Criminal canción"},
+ {title:"Sirena de Charca",query:"Sobrinus Sirena de Charca canción"},
+ {title:"La Loba",query:"Sobrinus La Loba canción"},
+ {title:"Quiérete",query:"Sobrinus Quiérete videoclip oficial"},
+ {title:"La noche me domina",query:"Sobrinus La noche me domina videoclip oficial"},
+ {title:"La música es un Dios",query:"Sobrinus La música es un Dios canción"},
+ {title:"Reina de la Miel",query:"Sobrinus Reina de la Miel canción"}
 ];
 let mostolesTrackIndex=0;
 let startPicker=null,previewVersion=0,previewing=false,startAfterPreview=false; // the ‹ › starting-point picker on the welcome card
@@ -1135,7 +1134,7 @@ for(const id of ['view-btn','look-btn','sound-btn','zoom-in','zoom-out'])$(id).a
 // Every change, Radio off included, is remembered for the next drive.
 function paintMostolesRadio(){$('radio-label').textContent='Sobrinus';$('radio-station').textContent='';$('radio-track').textContent='';$('radio-now').classList.remove('off');flashRadio();}
 function tuneRadio(step=1){if(city?.id==='mostoles'){openMostolesRadio();return;}if(!radio)return;radio.next(step);storeStation(radio.station);if(!sound)toast('Activa el sonido para escuchar la radio');}
-function setMostolesTrack(step=0){mostolesTrackIndex=(mostolesTrackIndex+step+mostolesTracks.length)%mostolesTracks.length;const frame=$('mostoles-radio-frame'),title=$('mostoles-radio-title'),t=mostolesTracks[mostolesTrackIndex];if(title)title.textContent=t.title;if(frame)frame.src='https://www.youtube-nocookie.com/embed/videoseries?list=UUYdmDD4n4ziwiOQdQ9TyQzA&index='+(mostolesTrackIndex+1)+'&autoplay=1&rel=0';}
+function setMostolesTrack(step=0){mostolesTrackIndex=(mostolesTrackIndex+step+mostolesTracks.length)%mostolesTracks.length;const frame=$('mostoles-radio-frame'),title=$('mostoles-radio-title'),t=mostolesTracks[mostolesTrackIndex];if(title)title.textContent=t.title;if(frame)frame.src='https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(t.query)+'&autoplay=1&rel=0';}
 function openMostolesRadio(){const panel=$('mostoles-radio-player'),frame=$('mostoles-radio-frame');if(!panel||!frame)return;const opening=panel.hidden;panel.hidden=!opening;if(opening){if(!frame.src)setMostolesTrack(0);}else frame.src='';}
 function flashRadio(){const c=$('radio-now');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
 $('radio-btn').addEventListener('click',()=>{tuneRadio(1);focusWorldControls();});
