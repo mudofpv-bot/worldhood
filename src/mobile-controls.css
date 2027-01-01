@@ -18,8 +18,8 @@
  body.mobile-controls-ready #touch-controls .mobile-steering{width:var(--mobile-pad);height:var(--mobile-pad);min-height:var(--mobile-pad)}
  body.mobile-controls-ready #touch-controls :is(button,.mobile-steer){color:#fff;background:#111b;border:2px solid #fff9;border-radius:50%;box-shadow:0 2px 8px #0006;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto}
  body.mobile-controls-ready #touch-controls button{min-width:44px;min-height:44px}
- body.mobile-controls-ready #touch-controls .mobile-steer{position:relative;display:block;width:var(--mobile-pad);height:var(--mobile-pad);overflow:hidden;cursor:grab;opacity:0;background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:opacity .12s ease-out
- .mobile-steer-ring{position:absolute;inset:7px;border:2px solid #fff9;border-radius:50%;background:#1115;box-shadow:inset 0 0 0 7px #ffffff12;opacity:0;transition:opacity .12s ease-out
+ body.mobile-controls-ready #touch-controls .mobile-steer{position:relative;display:block;width:var(--mobile-pad);height:var(--mobile-pad);overflow:hidden;cursor:grab;opacity:0;background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:opacity .12s ease-out}
+ .mobile-steer-ring{position:absolute;inset:7px;border:2px solid #fff9;border-radius:50%;background:#1115;box-shadow:inset 0 0 0 7px #ffffff12;opacity:0;transition:opacity .12s ease-out}
  #touch-controls svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
  .mobile-steer-thumb{position:absolute;left:50%;top:50%;width:43px;height:43px;border-radius:50%;background:#f8f5eeef;border:2px solid #fff;box-shadow:0 2px 8px #0007;display:flex;align-items:center;justify-content:center;gap:3px;transform:translate(calc(-50% + var(--steer-offset,0px)),-50%);transition:transform .1s ease-out}
  .mobile-steer-thumb i{width:2px;height:13px;border-radius:1px;background:#555}
@@ -77,6 +77,44 @@
  body.mobile-controls-ready dialog .close-btn{min-width:44px;min-height:44px}
  body.mobile-controls-ready :is(.landmark-buttons button,.dialog-drive){min-height:44px}
  body.mobile-controls-ready.booting :is(#touch-aux,#touch-controls),body.mobile-controls-ready.busted :is(#touch-aux,#touch-controls){display:none!important}
+
+ /* GTA mobile HUD: minimap high left, steering touch-zone low left,
+    instruments centred, and pedals clear on the lower right. */
+ body.mobile-controls-ready.driving #app .dashboard{position:static;display:block;inset:auto;height:0;width:0;overflow:visible}
+ body.mobile-controls-ready.driving #app .dashboard .minimap-card{
+  display:block!important;position:absolute;left:var(--mobile-left);top:calc(var(--mobile-top) + 66px);
+  width:96px;height:96px;min-width:96px;flex:none;padding:0;overflow:hidden;
+  border:3px solid #f8f5ee;border-radius:50%;background:#17251f;box-shadow:0 3px 14px #0005;
+  z-index:23;pointer-events:auto
+ }
+ body.mobile-controls-ready.driving #app .dashboard .minimap-card canvas{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+ body.mobile-controls-ready.driving #app .dashboard .minimap-caption{display:none}
+ body.mobile-controls-ready.driving #app .dashboard .journey,
+ body.mobile-controls-ready.driving #app .dashboard .controls-hint{display:none!important}
+ body.mobile-controls-ready.driving #app .dashboard .speedometer{
+  position:absolute;left:50%;right:auto;bottom:calc(var(--mobile-bottom) + 4px);
+  transform:translateX(-50%);width:76px;height:58px;min-width:0;flex:none;margin:0!important;
+  padding:4px 3px;background:#102321ed;color:#f4f3e9;border:1px solid #afc4b83a;border-radius:9px;
+  display:block;z-index:26;pointer-events:none
+ }
+ body.mobile-controls-ready.driving #app .dashboard .speedometer .speed-dial{width:100%;height:100%;aspect-ratio:auto}
+ body.mobile-controls-ready.driving #app .dashboard .speedometer :is(svg,#drive-gear,.battery-row,.battery-track,.gear){display:none!important}
+ body.mobile-controls-ready.driving #app .dashboard .speed-digital{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%}
+ body.mobile-controls-ready.driving #app #speed{font-size:27px;line-height:1;font-weight:650;min-width:0;text-align:center;color:#f4f3e9}
+ body.mobile-controls-ready.driving #app .speed-unit{font-size:8px;line-height:1;color:#c5d4cb}
+ body.mobile-controls-ready.driving #touch-controls{height:var(--mobile-pad);bottom:var(--mobile-bottom);z-index:25}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steering{width:var(--mobile-pad);height:var(--mobile-pad);min-height:var(--mobile-pad);flex:0 0 var(--mobile-pad)}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer{opacity:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer-ring,
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer-thumb{opacity:0;pointer-events:none}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed{opacity:1!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed .mobile-steer-ring,
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed .mobile-steer-thumb{opacity:1}
+ body.mobile-controls-ready.driving #touch-controls .mobile-steer.pressed .mobile-steer-thumb{background:#f8f5eeef}
+ body.mobile-controls-ready.driving #touch-controls .mobile-pedals{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;margin-left:auto}
+ body.mobile-controls-ready.driving #touch-controls .mobile-pedal{width:var(--mobile-pedal);height:var(--mobile-pedal);flex:0 0 var(--mobile-pedal);background:#111b;border:2px solid #fff9;border-radius:50%;display:grid;place-items:center}
+ body.mobile-controls-ready.driving #touch-controls .mobile-pedal svg{width:48px;height:48px}
+
 }
 @media(pointer:coarse) and (max-width:355px){
  body.mobile-controls-ready #app .dashboard,body.mobile-controls-ready #app .dashboard .speedometer{width:46px}
