@@ -183,12 +183,19 @@ let cyclists,cyclistRenderer,npcScooters,npcScooterRenderer,buses,police,policeR
 let distance=0,viewSpan=150,desiredSpan=150,lastTime=0,lastUI=0,lastTile=0,lastToast=0,toastTimer,areaLabel;
 let sound=false,audioContext,oscillator,gain,mobileControls=null,soundscape=null,mostolesMusic=null,audioFault=false,radio=null;
 const mostolesTracks=[
- {title:'La Loba',url:'https://www.youtube.com/@Sobrinus'},
- {title:'Dodecasílabo',url:'https://www.youtube.com/watch?v=NYONUCGBglM'},
- {title:'La noche me domina',url:'https://www.youtube.com/@Sobrinus'},
- {title:'Es evidente',url:'https://www.youtube.com/@Sobrinus'},
- {title:'Si me escuchas (directo)',url:'https://www.youtube.com/watch?v=mWOsj_phb8E'},
- {title:'La música es un dios',url:'https://www.youtube.com/@Sobrinus'}
+ {title:"Pitufa",url:"https://www.youtube.com/results?search_query=Sobrinus%20Pitufa"},
+ {title:"Luna",url:"https://www.youtube.com/results?search_query=Sobrinus%20Luna"},
+ {title:"Suerte",url:"https://www.youtube.com/results?search_query=Sobrinus%20Suerte"},
+ {title:"Criminal",url:"https://www.youtube.com/results?search_query=Sobrinus%20Criminal"},
+ {title:"Mona Lisa",url:"https://www.youtube.com/results?search_query=Sobrinus%20Mona%20Lisa"},
+ {title:"Sirena de Charca",url:"https://www.youtube.com/results?search_query=Sobrinus%20Sirena%20de%20Charca"},
+ {title:"Discoteka Beat",url:"https://www.youtube.com/results?search_query=Sobrinus%20Discoteka%20Beat"},
+ {title:"Ámame Si",url:"https://www.youtube.com/results?search_query=Sobrinus%20%C3%81mame%20Si"},
+ {title:"La Loba",url:"https://www.youtube.com/results?search_query=Sobrinus%20La%20Loba"},
+ {title:"La noche me domina",url:"https://www.youtube.com/results?search_query=Sobrinus%20La%20noche%20me%20domina"},
+ {title:"La música es un Dios",url:"https://www.youtube.com/results?search_query=Sobrinus%20La%20m%C3%BAsica%20es%20un%20Dios"},
+ {title:"Quiérete",url:"https://www.youtube.com/results?search_query=Sobrinus%20Qui%C3%A9rete"},
+ {title:"Reina de la Miel",url:"https://www.youtube.com/results?search_query=Sobrinus%20Reina%20de%20la%20Miel"}
 ];
 let mostolesTrackIndex=0;
 let startPicker=null,previewVersion=0,previewing=false,startAfterPreview=false; // the ‹ › starting-point picker on the welcome card
