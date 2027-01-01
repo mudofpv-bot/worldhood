@@ -36,7 +36,7 @@ globalThis.fetch=(input,init)=>{
   return native(new Request(url.href,input),init);
  }
  if(typeof URL!=='undefined'&&input instanceof URL){
-  if(!LOCAL.test(input.pathname))return native(input,init);
+  if(input.origin!==globalThis.location?.origin||!LOCAL.test(input.pathname))return native(input,init);
   const originalPath=input.pathname,url=new URL(input.href);
   if(BASE!=='/')url.pathname=BASE.replace(/\/$/,'')+url.pathname;
   withVersion(url,originalPath);
