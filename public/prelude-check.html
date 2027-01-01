@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba Honda Prelude · GTA Móstoles</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b20;color:#fff;font:15px system-ui}
+#view{display:block;width:100%;height:100%}#panel{position:fixed;left:12px;right:12px;top:12px;padding:12px 14px;background:#101820e8;border:1px solid #71808b;border-radius:12px;line-height:1.45;white-space:pre-wrap;z-index:2}#status{font-weight:700;color:#9fe2b2}
+</style></head><body><div id="panel">Prueba independiente del Honda Prelude<br><span id="status">Cargando GLB…</span></div><canvas id="view"></canvas>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.183.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.183.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const canvas=document.querySelector('#view'),status=document.querySelector('#status');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#aeb9c4');
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(6,4.2,6);
+scene.add(new THREE.HemisphereLight(0xffffff,0x59616d,2));
+for(const [p,intensity,size] of [[[5,8,5],180,8],[[-5,4,-4],90,7]]){const l=new THREE.DirectionalLight(0xffffff,intensity/100);l.position.set(...p);scene.add(l);}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:'#59636b',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;scene.add(floor);
+scene.add(new THREE.GridHelper(30,30,0x82909a,0x71808a));
+new GLTFLoader().load('./honda_prelude_4.glb',g=>{
+ const model=g.scene;scene.add(model);model.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ model.position.sub(center);model.position.y+=size.y/2;
+ const max=Math.max(size.x,size.y,size.z);camera.position.set(max*1.35,max*.9,max*1.55);camera.lookAt(0,size.y*.35,0);camera.near=max/100;camera.far=max*30;camera.updateProjectionMatrix();
+ let meshes=0;const mats=new Set();model.traverse(o=>{if(o.isMesh){meshes++;for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m)mats.add(m.name||'(sin nombre)');}});
+ status.textContent='GLB cargado · '+meshes+' mallas · '+[...mats].join(', ')+' · dimensiones '+size.x.toFixed(2)+' × '+size.y.toFixed(2)+' × '+size.z.toFixed(2);
+},undefined,e=>{status.textContent='ERROR al cargar GLB: '+(e?.message||e);status.style.color='#ff9c9c';});
+function frame(){requestAnimationFrame(frame);renderer.render(scene,camera)}frame();
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
+</script></body></html>
