@@ -17,5 +17,5 @@ export function createTouchInput(keys){
 
 export function thumbSteering(x,left,width){
  const half=Math.max(1,(width-52)/2),value=Math.max(-1,Math.min(1,(left+width/2-x)/half));
- const dead=.06;return Math.abs(value)<=dead?0:Math.sign(value)*(Math.abs(value)-dead)/(1-dead);
+ const dead=.06,sensitivity=.62;return Math.abs(value)<=dead?0:Math.sign(value)*(Math.abs(value)-dead)/(1-dead)*sensitivity;
 }
