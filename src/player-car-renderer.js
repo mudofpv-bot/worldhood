@@ -37,7 +37,8 @@ export function createPlayerCarRenderer(scene){
  if(typeof document!=='undefined'&&document.createElement){
   const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=420;
   const sg=signCanvas.getContext('2d');
-  // Fine double keyline, restrained gold accent and elegant serif wordmark, silk-screened in warm ivory.
+  // Opaque green silk-screen panel keeps the brand legible on mobile GPUs.
+  sg.fillStyle='#174c35';sg.fillRect(0,0,1800,420);
   sg.strokeStyle='rgba(246,244,226,.86)';sg.lineWidth=5;sg.strokeRect(18,18,1764,384);
   sg.strokeStyle='rgba(218,181,103,.9)';sg.lineWidth=2;sg.strokeRect(29,29,1742,362);
   sg.textAlign='center';sg.textBaseline='middle';
@@ -51,10 +52,10 @@ export function createPlayerCarRenderer(scene){
   sg.fillStyle='#fff';sg.fillRect(1450,286,320,104);
   sg.fillStyle='#c92e32';sg.font='bold 45px Arial, sans-serif';sg.fillText('PRÁCTICAS',1610,338);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
-  signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,side:THREE.DoubleSide});
- }else signMaterial=new THREE.MeshBasicMaterial({color:'#f8f8f3',side:THREE.DoubleSide});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.47,.34),signMaterial);signFace.position.set(0,0,boardD/2+.004);roofSign.add(signFace);
- const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.004;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
+  signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:false,side:THREE.DoubleSide,toneMapped:false});
+ }else signMaterial=new THREE.MeshBasicMaterial({color:'#174c35',side:THREE.DoubleSide,toneMapped:false});
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.47,.34),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
+ const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.014;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
   const shared=new Set();model.traverse(m=>{if(m.isMesh)shared.add(m.geometry);});
