@@ -3,6 +3,15 @@
 // that just proved too slow — otherwise it oscillates, and every change is a visible resolution pop.
 // Callers must apply a new scale BEFORE rendering: resizing the canvas clears it.
 export function createAdaptiveResolution({max=1.5,min=.75,target=18,relax=13,step=.125,downCooldown=1.5,upAfter=6,retryAfter=30}={}){
+  // Guard device-derived settings: a malformed pixel ratio or timing value must never poison the render loop.
+  max=Number.isFinite(max)?Math.max(.5,Math.min(3,max)):1.5;
+  min=Number.isFinite(min)?Math.max(.5,Math.min(max,min)):.75;
+  target=Number.isFinite(target)?Math.max(8,Math.min(60,target)):18;
+  relax=Number.isFinite(relax)?Math.max(5,Math.min(target,relax)):13;
+  step=Number.isFinite(step)?Math.max(.025,Math.min(.5,step)):.125;
+  downCooldown=Number.isFinite(downCooldown)?Math.max(0,downCooldown):1.5;
+  upAfter=Number.isFinite(upAfter)?Math.max(1,upAfter):6;
+  retryAfter=Number.isFinite(retryAfter)?Math.max(0,retryAfter):30;
   let scale=max,smoothed=16.7,wait=0,fastFor=0,clock=0,slowRun=0,cpu=0;
   const failedAt=new Map(); // scale level -> time it was abandoned for being too slow
   const key=s=>s.toFixed(3);
