@@ -30,6 +30,8 @@ jobs:
         run: npm ci
       - name: Test upstream engine before city build
         run: npm test
+      - name: Install Chromium for terrain generation
+        run: npx playwright install --with-deps chromium
       - name: Build Móstoles from OpenStreetMap
         shell: bash
         run: |
