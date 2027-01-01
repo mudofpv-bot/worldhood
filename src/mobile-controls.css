@@ -18,8 +18,8 @@
  body.mobile-controls-ready #touch-controls .mobile-steering{width:var(--mobile-pad);height:var(--mobile-pad);min-height:var(--mobile-pad)}
  body.mobile-controls-ready #touch-controls :is(button,.mobile-steer){color:#fff;background:#111b;border:2px solid #fff9;border-radius:50%;box-shadow:0 2px 8px #0006;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto}
  body.mobile-controls-ready #touch-controls button{min-width:44px;min-height:44px}
- body.mobile-controls-ready #touch-controls .mobile-steer{position:relative;display:block;width:var(--mobile-pad);height:var(--mobile-pad);overflow:hidden;cursor:grab};opacity:0;background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:opacity .12s ease-out
- .mobile-steer-ring{position:absolute;inset:7px;border:2px solid #fff9;border-radius:50%;background:#1115;box-shadow:inset 0 0 0 7px #ffffff12};opacity:0;transition:opacity .12s ease-out
+ body.mobile-controls-ready #touch-controls .mobile-steer{position:relative;display:block;width:var(--mobile-pad);height:var(--mobile-pad);overflow:hidden;cursor:grab;opacity:0;background:transparent!important;border-color:transparent!important;box-shadow:none!important;transition:opacity .12s ease-out
+ .mobile-steer-ring{position:absolute;inset:7px;border:2px solid #fff9;border-radius:50%;background:#1115;box-shadow:inset 0 0 0 7px #ffffff12;opacity:0;transition:opacity .12s ease-out
  #touch-controls svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
  .mobile-steer-thumb{position:absolute;left:50%;top:50%;width:43px;height:43px;border-radius:50%;background:#f8f5eeef;border:2px solid #fff;box-shadow:0 2px 8px #0007;display:flex;align-items:center;justify-content:center;gap:3px;transform:translate(calc(-50% + var(--steer-offset,0px)),-50%);transition:transform .1s ease-out}
  .mobile-steer-thumb i{width:2px;height:13px;border-radius:1px;background:#555}
@@ -33,7 +33,7 @@
  .mobile-tilt-hint{display:block;align-self:center;padding:12px 14px;background:#f8f5eede;border:1px solid #fff9;border-radius:10px;font-size:11px;color:#30312e}
  body.mobile-controls-ready #touch-controls .mobile-pedal{display:grid;place-items:center;width:var(--mobile-pedal);height:var(--mobile-pedal);padding:0;font:600 9px/1.1 'DM Sans',sans-serif;background:#111b;color:#fff;border:2px solid #fff9;border-radius:50%}
  .mobile-pedal span{display:none}
- body.mobile-controls-ready #touch-controls .mobile-pedal svg{width:42px;height:42px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+ body.mobile-controls-ready #touch-controls .mobile-pedal svg{width:46px;height:46px;stroke:#111;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
  body.mobile-controls-ready #touch-controls .mobile-go{height:var(--mobile-pedal);background:#111b;color:#fff;border-color:#fff9}
  body.mobile-controls-ready #touch-controls button:is(:active,.pressed){background:#30312ef2;color:#fff8ed;border-color:#30312e}
  body.mobile-controls-ready #app .dashboard{position:absolute;left:50%;right:auto;bottom:calc(var(--mobile-bottom) + 4px);width:62px;height:52px;transform:translateX(-50%);display:block;pointer-events:none;z-index:24}
