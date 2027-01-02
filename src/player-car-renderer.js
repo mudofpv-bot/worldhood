@@ -62,7 +62,7 @@ export function createPlayerCarRenderer(scene){
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,alphaTest:0.02,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#101214',side:THREE.DoubleSide,toneMapped:false});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.14,.255),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.92,.27),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
  const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.014;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
