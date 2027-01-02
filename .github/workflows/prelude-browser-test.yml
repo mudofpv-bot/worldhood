@@ -1,0 +1,41 @@
+name: Prelude browser validation
+on:
+  push:
+    branches:
+      - debug/prelude-safe-20270102
+  pull_request:
+    branches:
+      - gta-mostoles-1.1
+    paths:
+      - 'src/player-car-renderer.js'
+      - 'src/main.js'
+      - 'public/honda_prelude_4.glb'
+      - '.github/workflows/prelude-browser-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Load Móstoles and the Honda GLB in Chromium
+        run: node scripts/prelude-browser-test.mjs
+      - name: Upload browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prelude-browser-test
+          path: prelude-browser-test.png
+          if-no-files-found: ignore
+          retention-days: 7
