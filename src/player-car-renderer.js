@@ -99,7 +99,9 @@ export function createPlayerCarRenderer(scene){
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse(o=>{if(o.isMesh){sourceMeshes.push(o);for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m)glbMaterials.add(m.name);}});
   console.info('[BuenDia Prelude] GLB inspected',{meshCount:sourceMeshes.length,materials:[...glbMaterials],bodyChildren:body.children.length});
-  const byName=new Map();for(const m of body.children)if(m.isMesh)byName.set(m.material.name,m.material);
+  const paintMaterial=body.children.find(m=>m.isMesh&&m.material?.name==='paint')?.material;
+  if(!paintMaterial){console.error('[BuenDia Prelude] Starter paint material not found');return false;}
+  const paletteMaterial=finishMaterial();
   const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sourceSize=sourceBox.getSize(new THREE.Vector3()),sourceCentre=sourceBox.getCenter(new THREE.Vector3());
   if(!sourceMeshes.length||sourceSize.x<.001||sourceSize.y<.001||sourceSize.z<.001){console.error('[BuenDia Prelude] Invalid GLB bounds',{sourceSize:sourceSize.toArray(),meshCount:sourceMeshes.length});return false;}
   // glTF is Y-up and +Z-forward; the game is Y-up and -Z-forward.
@@ -124,11 +126,16 @@ export function createPlayerCarRenderer(scene){
    const sourceGroups=sourceGeometry.groups.length?sourceGeometry.groups:[{start:0,count:sourceGeometry.index?sourceGeometry.index.count:sourceGeometry.attributes.position.count,materialIndex:0}];
    for(const group of sourceGroups){
     const original=sourceMats[group.materialIndex]||sourceMats[0],raw=(original?.name||'').replace(/\.\d+$/,''),finish=materialMap[raw]||raw;
-    const material=byName.get(finish);if(!material)continue;
+    if(finish!=='paint'&&!FINISHES.includes(finish))continue;
     const geometry=sourceGeometry.clone();geometry.clearGroups();
     if(sourceGeometry.index)geometry.setIndex(sourceGeometry.index.array.slice(group.start,group.start+group.count));
-    else {const pos=sourceGeometry.attributes.position;const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
-    if(finish==='paint')material.color.set('#f5f5f0');
+    else {const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
+    const material=finish==='paint'?paintMaterial:paletteMaterial;
+    if(finish!=='paint'){
+     const slot=FINISHES.indexOf(finish),u=(slot+.5)/8,uv=new Float32Array(geometry.attributes.position.count*2);
+     for(let k=0;k<uv.length;k+=2){uv[k]=u;uv[k+1]=.5;}
+     geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    }else material.color.set('#f5f5f0');
     const mesh=new THREE.Mesh(geometry,material);mesh.name='Prelude '+finish;mesh.userData.finish=finish;mesh.castShadow=mesh.receiveShadow=true;body.add(mesh);replacementMeshes.push(mesh);
    }
    sourceGeometry.dispose();
@@ -136,12 +143,10 @@ export function createPlayerCarRenderer(scene){
   console.info('[BuenDia Prelude] Prepared source meshes',{count:replacementMeshes.length,materials:[...glbMaterials]});
   if(!replacementMeshes.some(m=>m.userData.finish==='paint')){for(const m of replacementMeshes){body.remove(m);m.geometry.dispose();}console.error('[BuenDia Prelude] No paint geometry found; fallback retained',{materials:[...glbMaterials]});return false;}
   for(const m of [...body.children])if(!replacementMeshes.includes(m)){body.remove(m);m.geometry.dispose();}
-  // Keep the bespoke BuenDia roof board out of vehicle material consolidation: its canvas silkscreen
-  // must retain its own transparent texture and must never be folded into the car-finish palette.
-  const roofParent=roofSign.parent,roofIndex=roofParent?roofParent.children.indexOf(roofSign):-1;
-  if(roofParent)roofParent.remove(roofSign);
-  consolidateCar(starter);
-  if(roofParent){roofParent.add(roofSign);if(roofIndex>=0){roofParent.children.splice(roofParent.children.indexOf(roofSign),1);roofParent.children.splice(Math.min(roofIndex,roofParent.children.length),0,roofSign);}}
+  // Keep every imported body mesh separate during the first runtime integration.
+  // Non-paint finishes use the engine's palette material with an explicit finish UV,
+  // so this works whether the starter car was already consolidated or not.
+  // The roof sign and wheel hierarchy remain untouched.
   first.damage=createVehicleDamage(starter);
   console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
