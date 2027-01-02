@@ -169,7 +169,7 @@ export function createPlayerCarRenderer(scene){
   // Reposition all four retained wheel pivots to sit centrally in the imported arches.
   for(const [i,w] of (starter.userData.wheels||[]).entries()){
    const side=w.pivot.position.x<0?-1:1;
-   w.pivot.position.set(side*.79,w.radius,i%2===0?-1.40:1.20);
+   w.pivot.position.set(side*.79,w.radius,i%2===0?-1.34:1.34);
   }
   console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
