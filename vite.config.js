@@ -20,4 +20,4 @@ const compactPacks={name:'compact-city-packs',apply:'build',closeBundle(){
   fs.writeFileSync(p,zlib.gzipSync(Buffer.from(JSON.stringify(city)),{level:9}));}
   else if(e.name==='mobility.json'){const m=compactMobility(JSON.parse(fs.readFileSync(p,'utf8')));if(m.packed===2)fs.writeFileSync(p,JSON.stringify(m));}}};
  walk('dist/cities/copenhagen');walk('dist/cities/copenhagen-1760');}};
-export default defineConfig(({command})=>({base:'/worldhood/',define:{__BUILD_ID__:JSON.stringify(Date.now().toString(36)),__DATA_HASHES__:command==='build'?JSON.stringify(dataHashes()):'null'},plugins:[compactPacks],build:{rollupOptions:{output:{manualChunks:{three:['three']}}}}}));
+export default defineConfig(({command})=>({base:process.env.VITE_BASE||'/worldhood/',define:{__BUILD_ID__:JSON.stringify(Date.now().toString(36)),__DATA_HASHES__:command==='build'?JSON.stringify(dataHashes()):'null'},plugins:[compactPacks],build:{rollupOptions:{output:{manualChunks:{three:['three']}}}}}));
