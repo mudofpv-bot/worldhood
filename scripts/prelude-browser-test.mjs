@@ -27,8 +27,11 @@ try {
   const enter = page.getByRole('button', { name: /Entrar en Móstoles/i }).first();
   if (await enter.count()) { await enter.click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(12000); }
   // Screenshot is diagnostic only: a slow software-WebGL capture must not hide the actual render-test result.
-  await page.screenshot({ path: 'prelude-browser-test.png', fullPage: false, timeout: 90000, animations: 'disabled' })
-    .catch(error => console.warn('[BuenDia Prelude] Screenshot unavailable:', error.message));
+  // Capture only the WebGL canvas: a full-page screenshot can stall Chromium's
+  // software compositor on this large streamed city scene.
+  const canvas = page.locator('canvas').first();
+  await canvas.screenshot({ path: 'prelude-browser-test.png', timeout: 30000, animations: 'disabled' })
+    .catch(error => console.warn('[BuenDia Prelude] Canvas screenshot unavailable:', error.message));
   const success = messages.some(m => m.includes('Honda installed successfully'));
   const failed = messages.filter(m => m.includes('[BuenDia Prelude]') && /\\b(?:failed|rejected|not found)\\b|\\bInvalid [A-Z]/.test(m));
   console.log(JSON.stringify({ success, failed, errors: errors.slice(0, 30), messages: messages.filter(m => m.includes('[BuenDia Prelude]')).slice(-15) }, null, 2));
