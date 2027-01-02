@@ -233,6 +233,7 @@ const focus=new THREE.Vector3(0,0,85);
 const renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
  // Touch-drag orbit: look around the player's car without changing its driving heading.
  let cameraDrag=null;
+ renderer.domElement.style.touchAction='none';
  renderer.domElement.addEventListener('pointerdown',e=>{
   if(!started||paused||mapOpen||!chaseCamera||travel?.mode!=='car'||e.button>0)return;
   cameraDrag={id:e.pointerId,x:e.clientX};
@@ -242,7 +243,7 @@ const renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPr
  renderer.domElement.addEventListener('pointermove',e=>{
   if(!cameraDrag||cameraDrag.id!==e.pointerId)return;
   const dx=e.clientX-cameraDrag.x;cameraDrag.x=e.clientX;
-  cameraOrbit=Math.max(-Math.PI,Math.min(Math.PI,cameraOrbit-dx*.009));
+  cameraOrbit=Math.max(-Math.PI,Math.min(Math.PI,cameraOrbit-dx*.012));
   e.preventDefault();
  },{passive:false});
  const stopCameraDrag=e=>{if(cameraDrag?.id!==e.pointerId)return;cameraDrag=null;};
