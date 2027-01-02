@@ -118,10 +118,6 @@ export function createPlayerCarRenderer(scene){
    const sourceMats=Array.isArray(source.material)?source.material:[source.material];
    if(sourceMats.some(m=>['Tire','Wheel'].includes((m?.name||'').replace(/\.\d+$/,'')))||/wheel|tire/i.test(rawName))continue;
    const sourceGeometry=source.geometry.clone();
-   if(!sourceGeometry.attributes?.position?.array||!ArrayBuffer.isView(sourceGeometry.attributes.position.array)){
-    console.warn('[BuenDia Prelude] Mesh has no valid position buffer; skipping',source.name);
-    sourceGeometry.dispose();continue;
-   }
    sourceGeometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,source.matrixWorld));
    for(const key of Object.keys(sourceGeometry.attributes))if(key!=='position'&&key!=='normal')sourceGeometry.deleteAttribute(key);
    if(!sourceGeometry.attributes.normal)sourceGeometry.computeVertexNormals();
@@ -133,16 +129,19 @@ export function createPlayerCarRenderer(scene){
     if(sourceGeometry.index)geometry.setIndex(sourceGeometry.index.array.slice(group.start,group.start+group.count));
     else {const pos=sourceGeometry.attributes.position;const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
     if(finish==='paint')material.color.set('#f5f5f0');
-    const mesh=new THREE.Mesh(geometry,material);mesh.name='Prelude '+finish;mesh.userData.finish=finish;mesh.castShadow=mesh.receiveShadow=true;replacementMeshes.push(mesh);body.add(mesh);
+    const mesh=new THREE.Mesh(geometry,material);mesh.name='Prelude '+finish;mesh.userData.finish=finish;mesh.castShadow=mesh.receiveShadow=true;body.add(mesh);replacementMeshes.push(mesh);
    }
    sourceGeometry.dispose();
   }
   console.info('[BuenDia Prelude] Prepared source meshes',{count:replacementMeshes.length,materials:[...glbMaterials]});
   if(!replacementMeshes.some(m=>m.userData.finish==='paint')){for(const m of replacementMeshes){body.remove(m);m.geometry.dispose();}console.error('[BuenDia Prelude] No paint geometry found; fallback retained',{materials:[...glbMaterials]});return false;}
   for(const m of [...body.children])if(!replacementMeshes.includes(m)){body.remove(m);m.geometry.dispose();}
-  // Keep GLB body meshes separate: the geometry merger is not safe for this model on all mobile browsers.
-  // The roof board, wheels and original player-car hierarchy remain untouched.
-  // Do not consolidate this custom body until the GLB has passed mobile runtime validation.
+  // Keep the bespoke BuenDia roof board out of vehicle material consolidation: its canvas silkscreen
+  // must retain its own transparent texture and must never be folded into the car-finish palette.
+  const roofParent=roofSign.parent,roofIndex=roofParent?roofParent.children.indexOf(roofSign):-1;
+  if(roofParent)roofParent.remove(roofSign);
+  consolidateCar(starter);
+  if(roofParent){roofParent.add(roofSign);if(roofIndex>=0){roofParent.children.splice(roofParent.children.indexOf(roofSign),1);roofParent.children.splice(Math.min(roofIndex,roofParent.children.length),0,roofSign);}}
   first.damage=createVehicleDamage(starter);
   console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
