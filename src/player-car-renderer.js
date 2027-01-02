@@ -20,19 +20,19 @@ export function createPlayerCarRenderer(scene){
  // Both long sides carry the same refined BuenDia silkscreen; the blue learner panel stays at the right.
  const roofSign=new THREE.Group();roofSign.name='BuenDia rounded tapered roof sign with blue L PRÁCTICAS panel';roofSign.position.set(0,1.57,.48);
  const boardW=.96,boardH=.32,boardD=.34;
- // Cross-section of the real roof board: both long sides lean inward from
- // the roof-contacting base, with a rounded crown. Extrusion gives the same
- // symmetric wedge on the left and right sides of the car.
+ // Asymmetric side silhouette matching the real triangular roof board:
+ // the front edge rises steeply from the roofline, the crown is rounded,
+ // and the rear edge falls on a shorter, steeper return.
  const sideShape=new THREE.Shape();
- sideShape.moveTo(-boardD/2,-boardH/2);
- sideShape.lineTo(boardD/2,-boardH/2);
- sideShape.lineTo(boardD*.30,boardH*.38);
- sideShape.quadraticCurveTo(boardD*.27,boardH/2,boardD*.14,boardH/2);
- sideShape.lineTo(-boardD*.14,boardH/2);
- sideShape.quadraticCurveTo(-boardD*.27,boardH/2,-boardD*.30,boardH*.38);
+ sideShape.moveTo(boardD*.50,-boardH*.48);
+ sideShape.lineTo(-boardD*.50,-boardH*.48);
+ sideShape.lineTo(-boardD*.44,boardH*.05);
+ sideShape.quadraticCurveTo(-boardD*.40,boardH*.46,-boardD*.18,boardH*.50);
+ sideShape.lineTo(-boardD*.08,boardH*.50);
+ sideShape.quadraticCurveTo(boardD*.10,boardH*.48,boardD*.20,boardH*.30);
  sideShape.closePath();
- const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(sideShape,{depth:boardW,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#101214',roughness:.3,metalness:.08,clearcoat:.65,clearcoatRoughness:.24}));
- boardBody.rotation.y=Math.PI/2;boardBody.position.x=-boardW/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody); // A slim darker-green lower lip gives the sign the broad, flared foot of a real roof board.
+ const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(sideShape,{depth:boardW,bevelEnabled:true,bevelSegments:7,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#101214',roughness:.3,metalness:.08,clearcoat:.65,clearcoatRoughness:.24}));
+ boardBody.rotation.y=Math.PI/2;boardBody.position.x=-boardW/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody); // A slim darker lower lip gives the sign its broad roof-contacting foot.
  const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW,.025,boardD),new THREE.MeshPhysicalMaterial({color:'#080a0b',roughness:.36,metalness:.06,clearcoat:.45}));
  lowerLip.position.y=-boardH*.46;lowerLip.castShadow=true;roofSign.add(lowerLip);
  let signMaterial;
@@ -62,8 +62,9 @@ export function createPlayerCarRenderer(scene){
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,alphaTest:0.02,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#101214',side:THREE.DoubleSide,toneMapped:false});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.92,.27),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
- const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.014;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.92,.27),signMaterial);
+ signFace.rotation.y=Math.PI/2;signFace.position.set(boardW/2+.014,0,0);roofSign.add(signFace);
+ const reverseFace=signFace.clone();reverseFace.rotation.y=-Math.PI/2;reverseFace.position.x=-boardW/2-.014;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
   const shared=new Set();model.traverse(m=>{if(m.isMesh)shared.add(m.geometry);});
@@ -168,7 +169,7 @@ export function createPlayerCarRenderer(scene){
   // Reposition all four retained wheel pivots to sit centrally in the imported arches.
   for(const [i,w] of (starter.userData.wheels||[]).entries()){
    const side=w.pivot.position.x<0?-1:1;
-   w.pivot.position.set(side*.79,w.radius,i%2===0?-1.28:1.28);
+   w.pivot.position.set(side*.79,w.radius,i%2===0?-1.48:1.55);
   }
   console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
