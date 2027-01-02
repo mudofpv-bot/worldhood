@@ -18,21 +18,23 @@ export function createPlayerCarRenderer(scene){
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
  // Low-profile flared green roof board, based on the supplied Spanish "L prácticas" sign.
  // Both long sides carry the same refined BuenDia silkscreen; the blue learner panel stays at the right.
- const roofSign=new THREE.Group();roofSign.name='BuenDia black AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.57,0);
- const boardW=1.00,boardH=.29,boardD=.36;
+ const roofSign=new THREE.Group();roofSign.name='BuenDia rounded tapered roof sign with blue L PRÁCTICAS panel';roofSign.position.set(0,1.57,.48);
+ const boardW=.96,boardH=.32,boardD=.34;
  const boardShape=new THREE.Shape();
- boardShape.moveTo(-boardW/2,-boardH/2);
- boardShape.lineTo(boardW/2,-boardH/2);
- boardShape.lineTo(boardW*.43,boardH*.30);
- boardShape.quadraticCurveTo(boardW*.41,boardH/2,boardW*.32,boardH/2);
- boardShape.lineTo(-boardW*.32,boardH/2);
- boardShape.quadraticCurveTo(-boardW*.41,boardH/2,-boardW*.43,boardH*.30);
+ // Front elevation: broad foot resting on the roof, shoulders taper inward,
+ // with generously rounded upper corners like the supplied real roof-sign reference.
+ boardShape.moveTo(-boardW*.50,-boardH/2);
+ boardShape.lineTo(boardW*.50,-boardH/2);
+ boardShape.lineTo(boardW*.46,boardH*.18);
+ boardShape.quadraticCurveTo(boardW*.45,boardH*.48,boardW*.34,boardH/2);
+ boardShape.lineTo(-boardW*.34,boardH/2);
+ boardShape.quadraticCurveTo(-boardW*.45,boardH*.48,-boardW*.46,boardH*.18);
  boardShape.closePath();
  const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#101214',roughness:.3,metalness:.08,clearcoat:.65,clearcoatRoughness:.24}));
  boardBody.position.z=-boardD/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody);
  // A slim darker-green lower lip gives the sign the broad, flared foot of a real roof board.
- const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW,.035,boardD),new THREE.MeshPhysicalMaterial({color:'#080a0b',roughness:.36,metalness:.06,clearcoat:.45}));
- lowerLip.position.y=-boardH*.43;lowerLip.castShadow=true;roofSign.add(lowerLip);
+ const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW,.025,boardD),new THREE.MeshPhysicalMaterial({color:'#080a0b',roughness:.36,metalness:.06,clearcoat:.45}));
+ lowerLip.position.y=-boardH*.46;lowerLip.castShadow=true;roofSign.add(lowerLip);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
   const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=420;
