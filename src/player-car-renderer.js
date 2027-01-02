@@ -162,6 +162,12 @@ export function createPlayerCarRenderer(scene){
   // so this works whether the starter car was already consolidated or not.
   // The roof sign and wheel hierarchy remain untouched.
   first.damage={update(){}}; // Imported GLB geometry is not yet enrolled in procedural panel deformation; avoid cloning imported buffer attributes during setup.
+  // Prelude II wheelbase is shorter than the generic sedan donor chassis.
+  // Reposition all four retained wheel pivots to sit centrally in the imported arches.
+  for(const [i,w] of (starter.userData.wheels||[]).entries()){
+   const side=w.pivot.position.x<0?-1:1;
+   w.pivot.position.set(side*.79,w.radius,i%2===0?-1.225:1.225);
+  }
   console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
  }};
