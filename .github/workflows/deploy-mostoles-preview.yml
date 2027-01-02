@@ -1,18 +1,11 @@
-name: Deploy GTA Móstoles 1.1 preview
-# Publish from main so GitHub Pages accepts the deployment; build the game branch.
+name: Deploy GTA Móstoles stable + isolated preview
+# Keep the stable site at /worldhood/ and publish the debug branch separately at /worldhood/preview/.
 on:
   workflow_dispatch:
   push:
     branches:
       - main
     paths:
-      - "src/**"
-      - "public/cities/**"
-      - "public/manifest.webmanifest"
-      - "index.html"
-      - "package.json"
-      - "package-lock.json"
-      - "vite.config.*"
       - ".github/workflows/deploy-mostoles-preview.yml"
 permissions:
   contents: read
@@ -25,7 +18,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout GTA Móstoles 1.1
+      - name: Checkout stable GTA Móstoles
         uses: actions/checkout@v4
         with:
           ref: gta-mostoles-1.1
@@ -34,18 +27,39 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install dependencies
+      - name: Install stable dependencies
         run: npm ci
-      - name: Run engine tests
+      - name: Test stable engine
         run: npm test
-      - name: Build preview
+      - name: Build stable production site
         run: npm run build
+      - name: Preserve stable site root
+        run: |
+          mkdir -p site
+          cp -a dist/. site/
+      - name: Checkout isolated Honda debug branch
+        uses: actions/checkout@v4
+        with:
+          ref: debug/prelude-safe-20270102
+          path: preview-src
+      - name: Install preview dependencies
+        run: npm ci --prefix preview-src
+      - name: Test Honda preview engine
+        run: npm --prefix preview-src test
+      - name: Build isolated Honda preview
+        run: npm --prefix preview-src run build
+        env:
+          VITE_BASE: /worldhood/preview/
+      - name: Add preview under its own URL path
+        run: |
+          mkdir -p site/preview
+          cp -a preview-src/dist/. site/preview/
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload preview
+      - name: Upload stable site plus isolated preview
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
   deploy:
     environment:
       name: github-pages
@@ -53,6 +67,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy GTA Móstoles 1.1 preview
+      - name: Deploy stable site and isolated preview
         id: deployment
         uses: actions/deploy-pages@v4
