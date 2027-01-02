@@ -147,7 +147,7 @@ export function createPlayerCarRenderer(scene){
   // Non-paint finishes use the engine's palette material with an explicit finish UV,
   // so this works whether the starter car was already consolidated or not.
   // The roof sign and wheel hierarchy remain untouched.
-  first.damage=createVehicleDamage(starter);
+  first.damage={update(){}}; // Imported GLB geometry is not yet enrolled in procedural panel deformation; avoid cloning imported buffer attributes during setup.
   console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
  }};
