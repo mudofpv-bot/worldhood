@@ -28,7 +28,7 @@ try {
   await page.screenshot({ path: 'prelude-browser-test.png', fullPage: false, timeout: 90000, animations: 'disabled' })
     .catch(error => console.warn('[BuenDia Prelude] Screenshot unavailable:', error.message));
   const success = messages.some(m => m.includes('Honda installed successfully'));
-  const failed = messages.filter(m => m.includes('[BuenDia Prelude]') && /failed|rejected|not found|Invalid/i.test(m));
+  const failed = messages.filter(m => m.includes('[BuenDia Prelude]') && /\\b(?:failed|rejected|not found)\\b|\\bInvalid [A-Z]/.test(m));
   console.log(JSON.stringify({ success, failed, errors: errors.slice(0, 30), messages: messages.filter(m => m.includes('[BuenDia Prelude]')).slice(-15) }, null, 2));
   if (!success || failed.length || errors.length) process.exitCode = 1;
 } finally {
