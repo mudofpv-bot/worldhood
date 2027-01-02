@@ -1,7 +1,7 @@
 name: Deploy GTA Móstoles stable + isolated preview
 # Keep the stable site at /worldhood/ and publish the debug branch separately at /worldhood/preview/.
 # Preview refresh requested after successful Honda browser validation.
-# Preview refresh: touch-drag camera orbit update.
+# Preview refresh: touch-drag camera orbit and roof sign geometry update.
 on:
   workflow_dispatch:
   push:
