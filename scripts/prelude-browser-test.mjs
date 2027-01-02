@@ -23,7 +23,9 @@ try {
   await page.waitForFunction(() => document.querySelector('canvas'), null, { timeout: 60000 });
   await page.waitForFunction(() => window.__MOSTOLES_READY__ === true || document.body.innerText.includes('Móstoles está listo'), null, { timeout: 180000 }).catch(() => {});
   await page.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.includes('honda_prelude_4.glb')), null, { timeout: 30000 }).catch(() => {});
-  await page.waitForTimeout(8000);
+  await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => /Entrar en Móstoles/i.test(b.innerText)), null, { timeout: 30000 }).catch(() => {});
+  const enter = page.getByRole('button', { name: /Entrar en Móstoles/i }).first();
+  if (await enter.count()) { await enter.click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(12000); }
   // Screenshot is diagnostic only: a slow software-WebGL capture must not hide the actual render-test result.
   await page.screenshot({ path: 'prelude-browser-test.png', fullPage: false, timeout: 90000, animations: 'disabled' })
     .catch(error => console.warn('[BuenDia Prelude] Screenshot unavailable:', error.message));
