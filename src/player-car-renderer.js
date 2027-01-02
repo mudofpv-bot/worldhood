@@ -18,8 +18,8 @@ export function createPlayerCarRenderer(scene){
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
  // Low-profile flared green roof board, based on the supplied Spanish "L prácticas" sign.
  // Both long sides carry the same refined BuenDia silkscreen; the blue learner panel stays at the right.
- const roofSign=new THREE.Group();roofSign.name='BuenDia black AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.91,0);
- const boardW=1.52,boardH=.38,boardD=.48;
+ const roofSign=new THREE.Group();roofSign.name='BuenDia black AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.62,0);
+ const boardW=1.18,boardH=.29,boardD=.36;
  const boardShape=new THREE.Shape();
  boardShape.moveTo(-boardW/2,-boardH/2);
  boardShape.lineTo(boardW/2,-boardH/2);
@@ -60,7 +60,7 @@ export function createPlayerCarRenderer(scene){
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,alphaTest:0.02,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#101214',side:THREE.DoubleSide,toneMapped:false});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.47,.34),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.14,.255),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
  const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.014;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
@@ -109,7 +109,7 @@ export function createPlayerCarRenderer(scene){
   const sx=1.81/sourceSize.x,sy=1.44/sourceSize.y,sz=4.60/sourceSize.z;
   const fit=new THREE.Matrix4().set(
    -sx,0,0,sx*sourceCentre.x,
-   0,sy,0,.895-sy*sourceCentre.y,
+   0,sy,0,.795-sy*sourceCentre.y,
    0,0,-sz,-sz*sourceCentre.z,
    0,0,0,1
   );
