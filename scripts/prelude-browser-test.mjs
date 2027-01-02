@@ -17,6 +17,15 @@ try {
   });
   browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await page.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, attributes) {
+      if (typeof type === 'string' && /^(webgl2?|experimental-webgl)$/i.test(type)) {
+        attributes = { ...(attributes || {}), preserveDrawingBuffer: true };
+      }
+      return originalGetContext.call(this, type, attributes);
+    };
+  });
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', msg => { messages.push(msg.text()); if (msg.type() === 'error') errors.push(msg.text()); });
   page.on('requestfailed', req => errors.push('Request failed: ' + req.url() + ' ' + req.failure()?.errorText));
@@ -27,9 +36,7 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => /Entrar en Móstoles/i.test(b.innerText)), null, { timeout: 30000 }).catch(() => {});
   const enter = page.getByRole('button', { name: /Entrar en Móstoles/i }).first();
   if (await enter.count()) { await enter.click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(12000); }
-  // Screenshot is diagnostic only: a slow software-WebGL capture must not hide the actual render-test result.
-  // Capture only the WebGL canvas: a full-page screenshot can stall Chromium's
-  // software compositor on this large streamed city scene.
+  // Preserve the WebGL drawing buffer in this diagnostic browser session so the rendered frame can be read after the render loop.
   const canvasData = await page.locator('canvas').first().evaluate(canvas => {
     try { return canvas.toDataURL('image/png'); }
     catch (error) { return { captureError: error.message }; }
