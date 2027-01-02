@@ -20,14 +20,16 @@ export function createPlayerCarRenderer(scene){
  // Both long sides carry the same refined BuenDia silkscreen; the blue learner panel stays at the right.
  const roofSign=new THREE.Group();roofSign.name='BuenDia rounded tapered roof sign with blue L PRÁCTICAS panel';roofSign.position.set(0,1.57,.48);
  const boardW=.96,boardH=.32,boardD=.34;
- // Side elevation: a genuine roof-board wedge, low at the front and rising toward the rear.
+ // Cross-section of the real roof board: both long sides lean inward from
+ // the roof-contacting base, with a rounded crown. Extrusion gives the same
+ // symmetric wedge on the left and right sides of the car.
  const sideShape=new THREE.Shape();
- sideShape.moveTo(-boardD/2,-boardH*.43);
- sideShape.lineTo(boardD/2,-boardH*.43);
- sideShape.lineTo(boardD*.47,boardH*.18);
- sideShape.quadraticCurveTo(boardD*.46,boardH*.43,boardD*.30,boardH*.48);
- sideShape.lineTo(-boardD*.12,boardH*.48);
- sideShape.quadraticCurveTo(-boardD*.43,boardH*.44,-boardD/2,-boardH*.12);
+ sideShape.moveTo(-boardD/2,-boardH/2);
+ sideShape.lineTo(boardD/2,-boardH/2);
+ sideShape.lineTo(boardD*.30,boardH*.38);
+ sideShape.quadraticCurveTo(boardD*.27,boardH/2,boardD*.14,boardH/2);
+ sideShape.lineTo(-boardD*.14,boardH/2);
+ sideShape.quadraticCurveTo(-boardD*.27,boardH/2,-boardD*.30,boardH*.38);
  sideShape.closePath();
  const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(sideShape,{depth:boardW,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#101214',roughness:.3,metalness:.08,clearcoat:.65,clearcoatRoughness:.24}));
  boardBody.rotation.y=Math.PI/2;boardBody.position.x=-boardW/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody); // A slim darker-green lower lip gives the sign the broad, flared foot of a real roof board.
