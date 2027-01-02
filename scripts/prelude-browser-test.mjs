@@ -1,0 +1,35 @@
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+
+const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], { stdio: 'inherit' });
+const errors = [];
+const messages = [];
+let browser;
+try {
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Vite preview did not start')), 30000);
+    const poll = async () => {
+      try { const r = await fetch('http://127.0.0.1:4173/worldhood/'); if (r.ok) { clearTimeout(timer); resolve(); } else setTimeout(poll, 500); }
+      catch { setTimeout(poll, 500); }
+    };
+    poll();
+  });
+  browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', msg => { messages.push(msg.text()); if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('requestfailed', req => errors.push('Request failed: ' + req.url() + ' ' + req.failure()?.errorText));
+  await page.goto('http://127.0.0.1:4173/worldhood/?city=mostoles&prelude=1', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector('canvas'), null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__MOSTOLES_READY__ === true || document.body.innerText.includes('Móstoles está listo'), null, { timeout: 180000 }).catch(() => {});
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.includes('honda_prelude_4.glb')), null, { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(8000);
+  await page.screenshot({ path: 'prelude-browser-test.png', fullPage: false });
+  const success = messages.some(m => m.includes('Honda installed successfully'));
+  const failed = messages.filter(m => m.includes('[BuenDia Prelude]') && /failed|rejected|not found|Invalid/i.test(m));
+  console.log(JSON.stringify({ success, failed, errors: errors.slice(0, 30), messages: messages.filter(m => m.includes('[BuenDia Prelude]')).slice(-15) }, null, 2));
+  if (!success || failed.length || errors.length) process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+  server.kill('SIGTERM');
+}
