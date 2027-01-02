@@ -1,7 +1,7 @@
 name: Deploy GTA Móstoles stable + isolated preview
 # Keep the stable site at /worldhood/ and publish the debug branch separately at /worldhood/preview/.
 # Preview refresh requested after successful Honda browser validation.
-# Preview refresh: asymmetric triangular sign silhouette, correct side decals and wheel-arch spacing.
+# Preview refresh: front/rear sign decals, corrected wheelbase and auto-centering chase camera.
 on:
   workflow_dispatch:
   push:
