@@ -169,7 +169,7 @@ let cph=null,harbourBath=null,periodLife=null,parkGeese=null,cafeGuests=null,car
 const $=id=>document.getElementById(id);
 const keys=new Set();
 let data,world,car,startPoint,roofIndex,surfaceIndex,aerialIndex,ready=false,started=false,paused=false,mapOpen=false;
-let angryDrivers=null,photoMode=false,captureMode=false,captureBadgeTimer=0,highCamera=false,chaseCamera=true,cameraLook=0,mobility,streetLife,tramSim,tramRenderer,cameraHeading=0,cathedralModel,harbour;
+let angryDrivers=null,photoMode=false,captureMode=false,captureBadgeTimer=0,highCamera=false,chaseCamera=true,cameraLook=0,mobility,streetLife,tramSim,tramRenderer,cameraHeading=0,cameraOrbit=0,cathedralModel,harbour;
 const driveCamera=createDriveCameraState();let cameraFov=DRIVE_FOV.min,cameraRoll=0,cameraShake=[0,0,0];
 // Cobblestone rumble (src/road-surface.js): mapped sett polygons bounce the car body and, at half amplitude, the drive camera.
 const roadRumble=createRumbleState();let cameraRumble=[0,0,0],surfaceNow={surface:'off',roughness:0},rumbleNow={bob:0,roll:0,pitch:0,intensity:0};
@@ -231,6 +231,25 @@ const focus=new THREE.Vector3(0,0,85);
 // thousands of times a frame: the same result for the one to four arguments it is used with, without the garbage.
 {const native=Math.hypot;Math.hypot=function hypot(a,b,c,d){if(d!==undefined)return native(a,b,c,d);if(c!==undefined)return Math.sqrt(a*a+b*b+c*c);if(b!==undefined)return Math.sqrt(a*a+b*b);return a===undefined?0:Math.abs(a);};}
 const renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
+ // Touch-drag orbit: look around the player's car without changing its driving heading.
+ let cameraDrag=null;
+ renderer.domElement.addEventListener('pointerdown',e=>{
+  if(!started||paused||mapOpen||!chaseCamera||travel?.mode!=='car'||e.button>0)return;
+  cameraDrag={id:e.pointerId,x:e.clientX};
+  try{renderer.domElement.setPointerCapture(e.pointerId);}catch{}
+  e.preventDefault();
+ },{passive:false});
+ renderer.domElement.addEventListener('pointermove',e=>{
+  if(!cameraDrag||cameraDrag.id!==e.pointerId)return;
+  const dx=e.clientX-cameraDrag.x;cameraDrag.x=e.clientX;
+  cameraOrbit=Math.max(-Math.PI,Math.min(Math.PI,cameraOrbit-dx*.009));
+  e.preventDefault();
+ },{passive:false});
+ const stopCameraDrag=e=>{if(cameraDrag?.id!==e.pointerId)return;cameraDrag=null;};
+ renderer.domElement.addEventListener('pointerup',stopCameraDrag);
+ renderer.domElement.addEventListener('pointercancel',stopCameraDrag);
+ renderer.domElement.addEventListener('lostpointercapture',stopCameraDrag);
+
 // Mobile WebGL drivers can expose a broken KHR_parallel_shader_compile readiness path inside Three.js.
 // Use synchronous compilation on mobile/low-end devices; it avoids the internal program.isReady crash.
 async function compileShadersSafe(objects,camera,lights){try{renderer.compile(objects,camera,lights);return true;}catch(error){console.warn('Shader precompile skipped:',error);return false;}}
@@ -1052,7 +1071,7 @@ function recoverCar(){
  if(!p){reset();return;}
  cameraTransition={elapsed:0,position:camera.position.clone(),target:camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()),6)}; // a short glide, not a cut
  Object.assign(car,{x:p.x,z:p.z,heading:p.heading,speed:0,steer:0});settleOnGround(car);repairCar();
- cameraHeading=driveCamera.heading=car.heading;driveCamera.shake=0;driveCamera.lastSpeed=0;
+ cameraOrbit=0;cameraHeading=driveCamera.heading=car.heading;driveCamera.shake=0;driveCamera.lastSpeed=0;
  toast(city?.era===1760?'Coach recovered.':'Car recovered.');
 }
 // BUSTED screen: Continue (Enter/Esc) respawns on the spot — wanted cleared, car repaired, police gone and
@@ -1272,8 +1291,8 @@ function frame(now){
    for(const w of carGroup.userData.wheels)w.pivot.scale.y=vehicle.flat?.7:1;if(vehicle.flat)carGroup.position.y-=.08; // shredded tyres: squashed wheels, car sits on its rims
    marker.position.set(car.x,.14+groundAt(car.x,car.z),car.z);marker.material.opacity=started?.18:.4;
    // Drive-camera feel (src/driving-camera.js): springy heading lag, Q/E look, roll, speed FOV and impact shake.
-   driveCamera.heading=cameraHeading;const cam=stepDriveCamera(driveCamera,car,dt,{lookTarget:keys.has('KeyQ')?1.4:keys.has('KeyE')?-1.4:0,drive:chaseCamera&&started,maxSpeed:PLAYER_MAX_SPEED,rumble:{bob:(rumbleNow.cameraBob||0)*(captureMode?.6:1),roll:(rumbleNow.cameraRoll||0)*(captureMode?.6:1)}}); // camera gets its own gentle sway, not the body's jiggle
-   cameraHeading=driveCamera.heading;cameraLook=cam.look;cameraFov=cam.fov;cameraRoll=cam.roll;cameraShake=captureMode?[0,0,0]:cam.offset;cameraRumble=cam.rumble; // capture mode keeps 60% cobble rumble, no impact shake
+   driveCamera.heading=car.heading;const cam=stepDriveCamera(driveCamera,car,dt,{lookTarget:keys.has('KeyQ')?1.4:keys.has('KeyE')?-1.4:0,drive:chaseCamera&&started,maxSpeed:PLAYER_MAX_SPEED,rumble:{bob:(rumbleNow.cameraBob||0)*(captureMode?.6:1),roll:(rumbleNow.cameraRoll||0)*(captureMode?.6:1)}}); // camera gets its own gentle sway, not the body's jiggle
+   cameraHeading=driveCamera.heading+cameraOrbit;cameraLook=cam.look;cameraFov=cam.fov;cameraRoll=cam.roll;cameraShake=captureMode?[0,0,0]:cam.offset;cameraRumble=cam.rumble; // capture mode keeps 60% cobble rumble, no impact shake
    const ahead=started?11+Math.abs(car.speed)*.5:0;
    const target=new THREE.Vector3(car.x-Math.sin(cameraHeading)*ahead,0,car.z-Math.cos(cameraHeading)*ahead);
    focus.lerp(target,1-Math.exp(-dt*5));
