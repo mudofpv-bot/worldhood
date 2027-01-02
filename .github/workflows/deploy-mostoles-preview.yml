@@ -5,8 +5,7 @@ on:
   push:
     branches:
       - main
-    paths:
-      - ".github/workflows/deploy-mostoles-preview.yml"
+      - debug/prelude-safe-20270102
 permissions:
   contents: read
   pages: write
