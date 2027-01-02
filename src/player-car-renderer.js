@@ -122,12 +122,15 @@ export function createPlayerCarRenderer(scene){
    const sourceGeometry=source.geometry.clone();
    sourceGeometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,source.matrixWorld));
    for(const key of Object.keys(sourceGeometry.attributes))if(key!=='position'&&key!=='normal')sourceGeometry.deleteAttribute(key);
+   // GLB meshes may carry morph-target buffers; the player renderer does not use them.
+   // Strip them explicitly so Three.js cannot attempt to upload incomplete morph attributes.
+   sourceGeometry.morphAttributes={};sourceGeometry.morphTargetsRelative=false;
    if(!sourceGeometry.attributes.normal)sourceGeometry.computeVertexNormals();
    const sourceGroups=sourceGeometry.groups.length?sourceGeometry.groups:[{start:0,count:sourceGeometry.index?sourceGeometry.index.count:sourceGeometry.attributes.position.count,materialIndex:0}];
    for(const group of sourceGroups){
     const original=sourceMats[group.materialIndex]||sourceMats[0],raw=(original?.name||'').replace(/\.\d+$/,''),finish=materialMap[raw]||raw;
     if(finish!=='paint'&&!FINISHES.includes(finish))continue;
-    const geometry=sourceGeometry.clone();geometry.clearGroups();
+    const geometry=sourceGeometry.clone();geometry.morphAttributes={};geometry.morphTargetsRelative=false;geometry.clearGroups();
     if(sourceGeometry.index)geometry.setIndex(sourceGeometry.index.array.slice(group.start,group.start+group.count));
     else {const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
     const material=finish==='paint'?paintMaterial:paletteMaterial;
