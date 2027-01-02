@@ -143,6 +143,17 @@ export function createPlayerCarRenderer(scene){
    }
    sourceGeometry.dispose();
   }
+  const geometryDiagnostics=replacementMeshes.map((mesh,i)=>{
+   const g=mesh.geometry,attributes={};
+   for(const [name,a] of Object.entries(g.attributes||{})){
+    const storage=a.isInterleavedBufferAttribute?a.data?.array:a.array;
+    attributes[name]={type:a.constructor?.name,itemSize:a.itemSize,count:a.count,storageType:storage?.constructor?.name,byteLength:storage?.byteLength,hasStorage:!!storage};
+   }
+   const index=g.index,indexStorage=index?.array;
+   return {i,name:mesh.name,finish:mesh.userData.finish,attributes,index:index?{type:index.constructor?.name,count:index.count,storageType:indexStorage?.constructor?.name,byteLength:indexStorage?.byteLength,hasStorage:!!indexStorage}:null,groups:g.groups?.length||0,drawRange:g.drawRange};
+  });
+  const invalidGeometry=geometryDiagnostics.filter(d=>Object.values(d.attributes).some(a=>!a.hasStorage||!Number.isFinite(a.byteLength))||(d.index&&!d.index.hasStorage));
+  console.info('[BuenDia Prelude] Geometry buffer diagnostics',JSON.stringify({meshCount:geometryDiagnostics.length,invalid:invalidGeometry,meshes:geometryDiagnostics}));
   console.info('[BuenDia Prelude] Prepared source meshes',{count:replacementMeshes.length,materials:[...glbMaterials]});
   if(!replacementMeshes.some(m=>m.userData.finish==='paint')){for(const m of replacementMeshes){body.remove(m);m.geometry.dispose();}console.error('[BuenDia Prelude] No paint geometry found; fallback retained',{materials:[...glbMaterials]});return false;}
   for(const m of [...body.children])if(!replacementMeshes.includes(m)){body.remove(m);m.geometry.dispose();}
