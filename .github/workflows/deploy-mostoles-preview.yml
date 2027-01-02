@@ -1,5 +1,6 @@
 name: Deploy GTA Móstoles stable + isolated preview
 # Keep the stable site at /worldhood/ and publish the debug branch separately at /worldhood/preview/.
+# Preview refresh requested after successful Honda browser validation.
 on:
   workflow_dispatch:
   push:
