@@ -24,7 +24,9 @@ try {
   await page.waitForFunction(() => window.__MOSTOLES_READY__ === true || document.body.innerText.includes('Móstoles está listo'), null, { timeout: 180000 }).catch(() => {});
   await page.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.includes('honda_prelude_4.glb')), null, { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(8000);
-  await page.screenshot({ path: 'prelude-browser-test.png', fullPage: false });
+  // Screenshot is diagnostic only: a slow software-WebGL capture must not hide the actual render-test result.
+  await page.screenshot({ path: 'prelude-browser-test.png', fullPage: false, timeout: 90000, animations: 'disabled' })
+    .catch(error => console.warn('[BuenDia Prelude] Screenshot unavailable:', error.message));
   const success = messages.some(m => m.includes('Honda installed successfully'));
   const failed = messages.filter(m => m.includes('[BuenDia Prelude]') && /failed|rejected|not found|Invalid/i.test(m));
   console.log(JSON.stringify({ success, failed, errors: errors.slice(0, 30), messages: messages.filter(m => m.includes('[BuenDia Prelude]')).slice(-15) }, null, 2));
