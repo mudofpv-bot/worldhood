@@ -169,7 +169,7 @@ let cph=null,harbourBath=null,periodLife=null,parkGeese=null,cafeGuests=null,car
 const $=id=>document.getElementById(id);
 const keys=new Set();
 let data,world,car,startPoint,roofIndex,surfaceIndex,aerialIndex,ready=false,started=false,paused=false,mapOpen=false;
-let angryDrivers=null,photoMode=false,captureMode=false,captureBadgeTimer=0,highCamera=false,chaseCamera=true,cameraLook=0,mobility,streetLife,tramSim,tramRenderer,cameraHeading=0,cathedralModel,harbour;
+let angryDrivers=null,photoMode=false,captureMode=false,captureBadgeTimer=0,highCamera=false,chaseCamera=true,cameraLook=0,mobility,streetLife,tramSim,tramRenderer,cameraHeading=0,cameraOrbit=0,cathedralModel,harbour;
 const driveCamera=createDriveCameraState();let cameraFov=DRIVE_FOV.min,cameraRoll=0,cameraShake=[0,0,0];
 // Cobblestone rumble (src/road-surface.js): mapped sett polygons bounce the car body and, at half amplitude, the drive camera.
 const roadRumble=createRumbleState();let cameraRumble=[0,0,0],surfaceNow={surface:'off',roughness:0},rumbleNow={bob:0,roll:0,pitch:0,intensity:0};
@@ -231,6 +231,26 @@ const focus=new THREE.Vector3(0,0,85);
 // thousands of times a frame: the same result for the one to four arguments it is used with, without the garbage.
 {const native=Math.hypot;Math.hypot=function hypot(a,b,c,d){if(d!==undefined)return native(a,b,c,d);if(c!==undefined)return Math.sqrt(a*a+b*b+c*c);if(b!==undefined)return Math.sqrt(a*a+b*b);return a===undefined?0:Math.abs(a);};}
 const renderer=new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
+ // Touch-drag orbit: look around the player's car without changing its driving heading.
+ let cameraDrag=null;
+ renderer.domElement.style.touchAction='none';
+ renderer.domElement.addEventListener('pointerdown',e=>{
+  if(!started||paused||mapOpen||!chaseCamera||travel?.mode!=='car'||e.button>0)return;
+  cameraDrag={id:e.pointerId,x:e.clientX};
+  try{renderer.domElement.setPointerCapture(e.pointerId);}catch{}
+  e.preventDefault();
+ },{passive:false});
+ renderer.domElement.addEventListener('pointermove',e=>{
+  if(!cameraDrag||cameraDrag.id!==e.pointerId)return;
+  const dx=e.clientX-cameraDrag.x;cameraDrag.x=e.clientX;
+  cameraOrbit=Math.max(-Math.PI,Math.min(Math.PI,cameraOrbit-dx*.012));
+  e.preventDefault();
+ },{passive:false});
+ const stopCameraDrag=e=>{if(cameraDrag?.id!==e.pointerId)return;cameraDrag=null;};
+ renderer.domElement.addEventListener('pointerup',stopCameraDrag);
+ renderer.domElement.addEventListener('pointercancel',stopCameraDrag);
+ renderer.domElement.addEventListener('lostpointercapture',stopCameraDrag);
+
 // Mobile WebGL drivers can expose a broken KHR_parallel_shader_compile readiness path inside Three.js.
 // Use synchronous compilation on mobile/low-end devices; it avoids the internal program.isReady crash.
 async function compileShadersSafe(objects,camera,lights){try{renderer.compile(objects,camera,lights);return true;}catch(error){console.warn('Shader precompile skipped:',error);return false;}}
@@ -1052,7 +1072,7 @@ function recoverCar(){
  if(!p){reset();return;}
  cameraTransition={elapsed:0,position:camera.position.clone(),target:camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()),6)}; // a short glide, not a cut
  Object.assign(car,{x:p.x,z:p.z,heading:p.heading,speed:0,steer:0});settleOnGround(car);repairCar();
- cameraHeading=driveCamera.heading=car.heading;driveCamera.shake=0;driveCamera.lastSpeed=0;
+ cameraOrbit=0;cameraHeading=driveCamera.heading=car.heading;driveCamera.shake=0;driveCamera.lastSpeed=0;
  toast(city?.era===1760?'Coach recovered.':'Car recovered.');
 }
 // BUSTED screen: Continue (Enter/Esc) respawns on the spot — wanted cleared, car repaired, police gone and
@@ -1272,8 +1292,8 @@ function frame(now){
    for(const w of carGroup.userData.wheels)w.pivot.scale.y=vehicle.flat?.7:1;if(vehicle.flat)carGroup.position.y-=.08; // shredded tyres: squashed wheels, car sits on its rims
    marker.position.set(car.x,.14+groundAt(car.x,car.z),car.z);marker.material.opacity=started?.18:.4;
    // Drive-camera feel (src/driving-camera.js): springy heading lag, Q/E look, roll, speed FOV and impact shake.
-   driveCamera.heading=cameraHeading;const cam=stepDriveCamera(driveCamera,car,dt,{lookTarget:keys.has('KeyQ')?1.4:keys.has('KeyE')?-1.4:0,drive:chaseCamera&&started,maxSpeed:PLAYER_MAX_SPEED,rumble:{bob:(rumbleNow.cameraBob||0)*(captureMode?.6:1),roll:(rumbleNow.cameraRoll||0)*(captureMode?.6:1)}}); // camera gets its own gentle sway, not the body's jiggle
-   cameraHeading=driveCamera.heading;cameraLook=cam.look;cameraFov=cam.fov;cameraRoll=cam.roll;cameraShake=captureMode?[0,0,0]:cam.offset;cameraRumble=cam.rumble; // capture mode keeps 60% cobble rumble, no impact shake
+   driveCamera.heading=car.heading;const cam=stepDriveCamera(driveCamera,car,dt,{lookTarget:keys.has('KeyQ')?1.4:keys.has('KeyE')?-1.4:0,drive:chaseCamera&&started,maxSpeed:PLAYER_MAX_SPEED,rumble:{bob:(rumbleNow.cameraBob||0)*(captureMode?.6:1),roll:(rumbleNow.cameraRoll||0)*(captureMode?.6:1)}}); // camera gets its own gentle sway, not the body's jiggle
+   if(started&&Math.abs(car?.speed||0)>.35)cameraOrbit*=Math.exp(-dt*2.8);if(Math.abs(cameraOrbit)<.008)cameraOrbit=0;cameraHeading=driveCamera.heading+cameraOrbit;cameraLook=cam.look;cameraFov=cam.fov;cameraRoll=cam.roll;cameraShake=captureMode?[0,0,0]:cam.offset;cameraRumble=cam.rumble; // capture mode keeps 60% cobble rumble, no impact shake
    const ahead=started?11+Math.abs(car.speed)*.5:0;
    const target=new THREE.Vector3(car.x-Math.sin(cameraHeading)*ahead,0,car.z-Math.cos(cameraHeading)*ahead);
    focus.lerp(target,1-Math.exp(-dt*5));
@@ -1683,14 +1703,14 @@ async function boot(){
    progress(98,'Ultimando los gráficos');{const shown=[];scene.traverse(o=>{if(!o.visible){o.visible=true;shown.push(o);}}); /* hidden things too (night lamps, rain, far versions): compiled now, not mid-drive */await Promise.race([compileShadersSafe(scene,camera).catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);for(const o of shown)o.visible=false;}
    progress(100,'¡Móstoles está listo!');
    ready=true;carGroup.visible=true;marker.visible=true;loadingScreen.ready(startPoint.name);
-   // The procedural car is the safe default. Enable the custom Prelude only with
-   // ?prelude=1 so its GLB parser can be tested without risking the normal game startup.
-   if(city.id==='mostoles'&&new URLSearchParams(location.search).get('prelude')==='1'){
+   // Móstoles uses the BuenDia Honda Prelude as the player's home car.
+   // Keep the procedural chassis only as a runtime fallback if the GLB fails.
+   if(city.id==='mostoles'){
     const preludeUrl=new URL('honda_prelude_4.glb',new URL(import.meta.env.BASE_URL,location.href)).href;
     playerCars.upgradeBody(preludeUrl).then(ok=>{
      if(ok)console.info('[BuenDia Prelude] Honda installed successfully.');
-     else console.warn('[BuenDia Prelude] GLB rejected; procedural car retained.');
-    }).catch(e=>console.error('[BuenDia Prelude] GLB test failed; procedural car retained:',e));
+     else console.error('[BuenDia Prelude] Honda GLB rejected; procedural fallback remains active.');
+    }).catch(e=>console.error('[BuenDia Prelude] Honda GLB failed; procedural fallback remains active:',e));
    }
    if(CINEMATIC)setTimeout(()=>{start();camera.layers.disable(1);let steerFrom=null;cinematic=createCinematic({ground:(x,z)=>{const g=groundAt(x,z);if(!inWaterPolygons(data.water,x,z))return g;const w=waterAt(x,z)??seaLevel();return w!==null&&w>g?w:g;}, /* over water: heights from the surface, not the bed */setCamera:p=>{inspectionCamera=p;},loaded:()=>!loadingTiles.size&&!uploads.size&&!peopleLoading&&!bakesPending(), /* the people baked before a shot plays: a bake mid-shot is a hitch */era:city.era,shots:pickShots(city.era,location.search),roads:()=>mobility?.roads,cars:()=>cineObstacles(car),clear:(x,z)=>!world?.buildings?.at(x,z),
     solid:(x,z,y)=>{const b=world?.cameraBuildings?.at(x,z);return !!b&&y<groundAt(x,z)+(b.height>2?Math.min(60,b.height):12)+.6;}, /* the lens stays out of houses (cinematic.js clearEye) */

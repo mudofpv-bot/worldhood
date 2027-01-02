@@ -18,21 +18,23 @@ export function createPlayerCarRenderer(scene){
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
  // Low-profile flared green roof board, based on the supplied Spanish "L prácticas" sign.
  // Both long sides carry the same refined BuenDia silkscreen; the blue learner panel stays at the right.
- const roofSign=new THREE.Group();roofSign.name='BuenDia black AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.91,0);
- const boardW=1.52,boardH=.38,boardD=.48;
- const boardShape=new THREE.Shape();
- boardShape.moveTo(-boardW/2,-boardH/2);
- boardShape.lineTo(boardW/2,-boardH/2);
- boardShape.lineTo(boardW*.43,boardH*.30);
- boardShape.quadraticCurveTo(boardW*.41,boardH/2,boardW*.32,boardH/2);
- boardShape.lineTo(-boardW*.32,boardH/2);
- boardShape.quadraticCurveTo(-boardW*.41,boardH/2,-boardW*.43,boardH*.30);
- boardShape.closePath();
- const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#101214',roughness:.3,metalness:.08,clearcoat:.65,clearcoatRoughness:.24}));
- boardBody.position.z=-boardD/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody);
- // A slim darker-green lower lip gives the sign the broad, flared foot of a real roof board.
- const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW+.035,.035,boardD+.025),new THREE.MeshPhysicalMaterial({color:'#080a0b',roughness:.36,metalness:.06,clearcoat:.45}));
- lowerLip.position.y=-boardH*.43;lowerLip.castShadow=true;roofSign.add(lowerLip);
+ const roofSign=new THREE.Group();roofSign.name='BuenDia rounded tapered roof sign with blue L PRÁCTICAS panel';roofSign.position.set(0,1.57,.48);
+ const boardW=.96,boardH=.32,boardD=.34;
+ // Asymmetric side silhouette matching the real triangular roof board:
+ // the front edge rises steeply from the roofline, the crown is rounded,
+ // and the rear edge falls on a shorter, steeper return.
+ const sideShape=new THREE.Shape();
+ sideShape.moveTo(boardD*.50,-boardH*.48);
+ sideShape.lineTo(-boardD*.50,-boardH*.48);
+ sideShape.lineTo(-boardD*.44,boardH*.05);
+ sideShape.quadraticCurveTo(-boardD*.40,boardH*.46,-boardD*.18,boardH*.50);
+ sideShape.lineTo(-boardD*.08,boardH*.50);
+ sideShape.quadraticCurveTo(boardD*.10,boardH*.48,boardD*.20,boardH*.30);
+ sideShape.closePath();
+ const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(sideShape,{depth:boardW,bevelEnabled:true,bevelSegments:7,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#101214',roughness:.3,metalness:.08,clearcoat:.65,clearcoatRoughness:.24}));
+ boardBody.rotation.y=Math.PI/2;boardBody.position.x=-boardW/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody); // A slim darker lower lip gives the sign its broad roof-contacting foot.
+ const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW,.025,boardD),new THREE.MeshPhysicalMaterial({color:'#080a0b',roughness:.36,metalness:.06,clearcoat:.45}));
+ lowerLip.position.y=-boardH*.46;lowerLip.castShadow=true;roofSign.add(lowerLip);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
   const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=420;
@@ -52,16 +54,17 @@ export function createPlayerCarRenderer(scene){
   // Slim gold accent under the brand, still printed directly on the black board.
   sg.strokeStyle='#d9b66f';sg.lineWidth=6;sg.beginPath();sg.moveTo(330,354);sg.quadraticCurveTo(650,378,970,354);sg.stroke();
   // Tall learner panel starts near the top edge and is inset well inside the sign perimeter.
-  sg.fillStyle='#154caa';sg.fillRect(1300,18,300,384);
-  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1310,28,280,364);
-  sg.fillStyle='#fff';sg.font='bold 252px Arial, sans-serif';sg.fillText('L',1450,190);
+  sg.fillStyle='#154caa';sg.fillRect(1300,8,300,404);
+  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1310,18,280,384);
+  sg.fillStyle='#fff';sg.font='bold 292px Arial, sans-serif';sg.fillText('L',1450,180);
   sg.fillStyle='#fff';sg.fillRect(1300,300,300,102);
   sg.fillStyle='#c92e32';sg.font='bold 42px Arial, sans-serif';sg.fillText('PRÁCTICAS',1450,351);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
   signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,alphaTest:0.02,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  }else signMaterial=new THREE.MeshBasicMaterial({color:'#101214',side:THREE.DoubleSide,toneMapped:false});
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.47,.34),signMaterial);signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
- const reverseFace=signFace.clone();reverseFace.position.z=-boardD/2-.014;reverseFace.rotation.y=Math.PI;roofSign.add(reverseFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(.92,.27),signMaterial);
+ signFace.position.set(0,0,boardD/2+.014);roofSign.add(signFace);
+ const reverseFace=signFace.clone();reverseFace.rotation.y=Math.PI;reverseFace.position.z=-boardD/2-.014;roofSign.add(reverseFace);
  starter.add(roofSign);
  const build=(model,owned=false)=>{
   const shared=new Set();model.traverse(m=>{if(m.isMesh)shared.add(m.geometry);});
@@ -99,7 +102,9 @@ export function createPlayerCarRenderer(scene){
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse(o=>{if(o.isMesh){sourceMeshes.push(o);for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m)glbMaterials.add(m.name);}});
   console.info('[BuenDia Prelude] GLB inspected',{meshCount:sourceMeshes.length,materials:[...glbMaterials],bodyChildren:body.children.length});
-  const byName=new Map();for(const m of body.children)if(m.isMesh)byName.set(m.material.name,m.material);
+  const paintMaterial=body.children.find(m=>m.isMesh&&m.material?.name==='paint')?.material;
+  if(!paintMaterial){console.error('[BuenDia Prelude] Starter paint material not found');return false;}
+  const paletteMaterial=finishMaterial();
   const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sourceSize=sourceBox.getSize(new THREE.Vector3()),sourceCentre=sourceBox.getCenter(new THREE.Vector3());
   if(!sourceMeshes.length||sourceSize.x<.001||sourceSize.y<.001||sourceSize.z<.001){console.error('[BuenDia Prelude] Invalid GLB bounds',{sourceSize:sourceSize.toArray(),meshCount:sourceMeshes.length});return false;}
   // glTF is Y-up and +Z-forward; the game is Y-up and -Z-forward.
@@ -107,7 +112,7 @@ export function createPlayerCarRenderer(scene){
   const sx=1.81/sourceSize.x,sy=1.44/sourceSize.y,sz=4.60/sourceSize.z;
   const fit=new THREE.Matrix4().set(
    -sx,0,0,sx*sourceCentre.x,
-   0,sy,0,.895-sy*sourceCentre.y,
+   0,sy,0,.745-sy*sourceCentre.y,
    0,0,-sz,-sz*sourceCentre.z,
    0,0,0,1
   );
@@ -120,29 +125,52 @@ export function createPlayerCarRenderer(scene){
    const sourceGeometry=source.geometry.clone();
    sourceGeometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(fit,source.matrixWorld));
    for(const key of Object.keys(sourceGeometry.attributes))if(key!=='position'&&key!=='normal')sourceGeometry.deleteAttribute(key);
+   // GLB meshes may carry morph-target buffers; the player renderer does not use them.
+   // Strip them explicitly so Three.js cannot attempt to upload incomplete morph attributes.
+   sourceGeometry.morphAttributes={};sourceGeometry.morphTargetsRelative=false;
    if(!sourceGeometry.attributes.normal)sourceGeometry.computeVertexNormals();
    const sourceGroups=sourceGeometry.groups.length?sourceGeometry.groups:[{start:0,count:sourceGeometry.index?sourceGeometry.index.count:sourceGeometry.attributes.position.count,materialIndex:0}];
    for(const group of sourceGroups){
     const original=sourceMats[group.materialIndex]||sourceMats[0],raw=(original?.name||'').replace(/\.\d+$/,''),finish=materialMap[raw]||raw;
-    const material=byName.get(finish);if(!material)continue;
-    const geometry=sourceGeometry.clone();geometry.clearGroups();
-    if(sourceGeometry.index)geometry.setIndex(sourceGeometry.index.array.slice(group.start,group.start+group.count));
-    else {const pos=sourceGeometry.attributes.position;const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
-    if(finish==='paint')material.color.set('#f5f5f0');
+    if(finish!=='paint'&&!FINISHES.includes(finish))continue;
+    const geometry=sourceGeometry.clone();geometry.morphAttributes={};geometry.morphTargetsRelative=false;geometry.clearGroups();
+    if(sourceGeometry.index){const sourceIndex=sourceGeometry.index.isBufferAttribute?sourceGeometry.index.array:sourceGeometry.index;geometry.setIndex(new THREE.BufferAttribute(sourceIndex.slice(group.start,group.start+group.count),1));}
+    else {const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
+    const material=finish==='paint'?paintMaterial:paletteMaterial;
+    if(finish!=='paint'){
+     const slot=FINISHES.indexOf(finish),u=(slot+.5)/8,uv=new Float32Array(geometry.attributes.position.count*2);
+     for(let k=0;k<uv.length;k+=2){uv[k]=u;uv[k+1]=.5;}
+     geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    }else material.color.set('#f5f5f0');
     const mesh=new THREE.Mesh(geometry,material);mesh.name='Prelude '+finish;mesh.userData.finish=finish;mesh.castShadow=mesh.receiveShadow=true;body.add(mesh);replacementMeshes.push(mesh);
    }
    sourceGeometry.dispose();
   }
+  const geometryDiagnostics=replacementMeshes.map((mesh,i)=>{
+   const g=mesh.geometry,attributes={};
+   for(const [name,a] of Object.entries(g.attributes||{})){
+    const storage=a.isInterleavedBufferAttribute?a.data?.array:a.array;
+    attributes[name]={type:a.constructor?.name,itemSize:a.itemSize,count:a.count,storageType:storage?.constructor?.name,byteLength:storage?.byteLength,hasStorage:!!storage};
+   }
+   const index=g.index,indexStorage=index?.array;
+   return {i,name:mesh.name,finish:mesh.userData.finish,attributes,index:index?{type:index.constructor?.name,count:index.count,storageType:indexStorage?.constructor?.name,byteLength:indexStorage?.byteLength,hasStorage:!!indexStorage}:null,groups:g.groups?.length||0,drawRange:g.drawRange};
+  });
+  const invalidGeometry=geometryDiagnostics.filter(d=>Object.values(d.attributes).some(a=>!a.hasStorage||!Number.isFinite(a.byteLength))||(d.index&&!d.index.hasStorage));
+  console.info('[BuenDia Prelude] Geometry buffer diagnostics',JSON.stringify({meshCount:geometryDiagnostics.length,invalid:invalidGeometry,meshes:geometryDiagnostics}));
   console.info('[BuenDia Prelude] Prepared source meshes',{count:replacementMeshes.length,materials:[...glbMaterials]});
   if(!replacementMeshes.some(m=>m.userData.finish==='paint')){for(const m of replacementMeshes){body.remove(m);m.geometry.dispose();}console.error('[BuenDia Prelude] No paint geometry found; fallback retained',{materials:[...glbMaterials]});return false;}
   for(const m of [...body.children])if(!replacementMeshes.includes(m)){body.remove(m);m.geometry.dispose();}
-  // Keep the bespoke BuenDia roof board out of vehicle material consolidation: its canvas silkscreen
-  // must retain its own transparent texture and must never be folded into the car-finish palette.
-  const roofParent=roofSign.parent,roofIndex=roofParent?roofParent.children.indexOf(roofSign):-1;
-  if(roofParent)roofParent.remove(roofSign);
-  consolidateCar(starter);
-  if(roofParent){roofParent.add(roofSign);if(roofIndex>=0){roofParent.children.splice(roofParent.children.indexOf(roofSign),1);roofParent.children.splice(Math.min(roofIndex,roofParent.children.length),0,roofSign);}}
-  first.damage=createVehicleDamage(starter);
+  // Keep every imported body mesh separate during the first runtime integration.
+  // Non-paint finishes use the engine's palette material with an explicit finish UV,
+  // so this works whether the starter car was already consolidated or not.
+  // The roof sign and wheel hierarchy remain untouched.
+  first.damage={update(){}}; // Imported GLB geometry is not yet enrolled in procedural panel deformation; avoid cloning imported buffer attributes during setup.
+  // Prelude II wheelbase is shorter than the generic sedan donor chassis.
+  // Reposition all four retained wheel pivots to sit centrally in the imported arches.
+  for(const [i,w] of (starter.userData.wheels||[]).entries()){
+   const side=w.pivot.position.x<0?-1:1;
+   w.pivot.position.set(side*.79,w.radius,i%2===0?-1.34:1.34);
+  }
   console.info('[BuenDia Prelude] Body replaced successfully',{meshes:body.children.length,roofSignParent:roofSign.parent?.name,roofSignChildren:roofSign.children.length});
   return true;
  }};
