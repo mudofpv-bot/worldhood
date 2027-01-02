@@ -1683,14 +1683,14 @@ async function boot(){
    progress(98,'Ultimando los gráficos');{const shown=[];scene.traverse(o=>{if(!o.visible){o.visible=true;shown.push(o);}}); /* hidden things too (night lamps, rain, far versions): compiled now, not mid-drive */await Promise.race([compileShadersSafe(scene,camera).catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);for(const o of shown)o.visible=false;}
    progress(100,'¡Móstoles está listo!');
    ready=true;carGroup.visible=true;marker.visible=true;loadingScreen.ready(startPoint.name);
-   // The procedural car is the safe default. Enable the custom Prelude only with
-   // ?prelude=1 so its GLB parser can be tested without risking the normal game startup.
-   if(city.id==='mostoles'&&new URLSearchParams(location.search).get('prelude')==='1'){
+   // Móstoles uses the BuenDia Honda Prelude as the player's home car.
+   // Keep the procedural chassis only as a runtime fallback if the GLB fails.
+   if(city.id==='mostoles'){
     const preludeUrl=new URL('honda_prelude_4.glb',new URL(import.meta.env.BASE_URL,location.href)).href;
     playerCars.upgradeBody(preludeUrl).then(ok=>{
      if(ok)console.info('[BuenDia Prelude] Honda installed successfully.');
-     else console.warn('[BuenDia Prelude] GLB rejected; procedural car retained.');
-    }).catch(e=>console.error('[BuenDia Prelude] GLB test failed; procedural car retained:',e));
+     else console.error('[BuenDia Prelude] Honda GLB rejected; procedural fallback remains active.');
+    }).catch(e=>console.error('[BuenDia Prelude] Honda GLB failed; procedural fallback remains active:',e));
    }
    if(CINEMATIC)setTimeout(()=>{start();camera.layers.disable(1);let steerFrom=null;cinematic=createCinematic({ground:(x,z)=>{const g=groundAt(x,z);if(!inWaterPolygons(data.water,x,z))return g;const w=waterAt(x,z)??seaLevel();return w!==null&&w>g?w:g;}, /* over water: heights from the surface, not the bed */setCamera:p=>{inspectionCamera=p;},loaded:()=>!loadingTiles.size&&!uploads.size&&!peopleLoading&&!bakesPending(), /* the people baked before a shot plays: a bake mid-shot is a hitch */era:city.era,shots:pickShots(city.era,location.search),roads:()=>mobility?.roads,cars:()=>cineObstacles(car),clear:(x,z)=>!world?.buildings?.at(x,z),
     solid:(x,z,y)=>{const b=world?.cameraBuildings?.at(x,z);return !!b&&y<groundAt(x,z)+(b.height>2?Math.min(60,b.height):12)+.6;}, /* the lens stays out of houses (cinematic.js clearEye) */
