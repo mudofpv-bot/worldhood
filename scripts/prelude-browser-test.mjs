@@ -1,5 +1,6 @@
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 
 const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], { stdio: 'inherit' });
 const errors = [];
@@ -29,9 +30,17 @@ try {
   // Screenshot is diagnostic only: a slow software-WebGL capture must not hide the actual render-test result.
   // Capture only the WebGL canvas: a full-page screenshot can stall Chromium's
   // software compositor on this large streamed city scene.
-  const canvas = page.locator('canvas').first();
-  await canvas.screenshot({ path: 'prelude-browser-test.png', timeout: 30000, animations: 'disabled' })
-    .catch(error => console.warn('[BuenDia Prelude] Canvas screenshot unavailable:', error.message));
+  const canvasData = await page.locator('canvas').first().evaluate(canvas => {
+    try { return canvas.toDataURL('image/png'); }
+    catch (error) { return { captureError: error.message }; }
+  }).catch(error => ({ captureError: error.message }));
+  if (typeof canvasData === 'string' && canvasData.startsWith('data:image/png;base64,')) {
+    const png = Buffer.from(canvasData.slice('data:image/png;base64,'.length), 'base64');
+    if (png.length > 10000) {
+      writeFileSync('prelude-browser-test.png', png);
+      console.log('[BuenDia Prelude] Canvas image saved via toDataURL:', png.length, 'bytes');
+    } else console.warn('[BuenDia Prelude] Canvas image was unexpectedly small:', png.length, 'bytes');
+  } else console.warn('[BuenDia Prelude] Canvas dataURL unavailable:', canvasData);
   const success = messages.some(m => m.includes('Honda installed successfully'));
   const failed = messages.filter(m => m.includes('[BuenDia Prelude]') && /\\b(?:failed|rejected|not found)\\b|\\bInvalid [A-Z]/.test(m));
   console.log(JSON.stringify({ success, failed, errors: errors.slice(0, 30), messages: messages.filter(m => m.includes('[BuenDia Prelude]')).slice(-15) }, null, 2));
