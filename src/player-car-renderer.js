@@ -131,7 +131,7 @@ export function createPlayerCarRenderer(scene){
     const original=sourceMats[group.materialIndex]||sourceMats[0],raw=(original?.name||'').replace(/\.\d+$/,''),finish=materialMap[raw]||raw;
     if(finish!=='paint'&&!FINISHES.includes(finish))continue;
     const geometry=sourceGeometry.clone();geometry.morphAttributes={};geometry.morphTargetsRelative=false;geometry.clearGroups();
-    if(sourceGeometry.index)geometry.setIndex(sourceGeometry.index.array.slice(group.start,group.start+group.count));
+    if(sourceGeometry.index){const sourceIndex=sourceGeometry.index.isBufferAttribute?sourceGeometry.index.array:sourceGeometry.index;geometry.setIndex(new THREE.BufferAttribute(sourceIndex.slice(group.start,group.start+group.count),1));}
     else {const attrs={};for(const [key,a] of Object.entries(sourceGeometry.attributes)){const arr=a.array.slice(group.start*a.itemSize,(group.start+group.count)*a.itemSize);attrs[key]=new THREE.BufferAttribute(arr,a.itemSize,a.normalized);}for(const [key,a] of Object.entries(attrs))geometry.setAttribute(key,a);}
     const material=finish==='paint'?paintMaterial:paletteMaterial;
     if(finish!=='paint'){
