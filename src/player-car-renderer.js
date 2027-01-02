@@ -18,8 +18,8 @@ export function createPlayerCarRenderer(scene){
  const starter=createVehicle(0,true),entries=new Map();let home=null,current=null;
  // Low-profile flared green roof board, based on the supplied Spanish "L prácticas" sign.
  // Both long sides carry the same refined BuenDia silkscreen; the blue learner panel stays at the right.
- const roofSign=new THREE.Group();roofSign.name='BuenDia black AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.62,0);
- const boardW=1.18,boardH=.29,boardD=.36;
+ const roofSign=new THREE.Group();roofSign.name='BuenDia black AUTOESCUELA roof board with blue L PRÁCTICAS panel';roofSign.position.set(0,1.57,0);
+ const boardW=1.00,boardH=.29,boardD=.36;
  const boardShape=new THREE.Shape();
  boardShape.moveTo(-boardW/2,-boardH/2);
  boardShape.lineTo(boardW/2,-boardH/2);
@@ -31,7 +31,7 @@ export function createPlayerCarRenderer(scene){
  const boardBody=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,{depth:boardD,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.018,bevelThickness:.012}),new THREE.MeshPhysicalMaterial({color:'#101214',roughness:.3,metalness:.08,clearcoat:.65,clearcoatRoughness:.24}));
  boardBody.position.z=-boardD/2;boardBody.castShadow=true;boardBody.receiveShadow=true;roofSign.add(boardBody);
  // A slim darker-green lower lip gives the sign the broad, flared foot of a real roof board.
- const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW+.035,.035,boardD+.025),new THREE.MeshPhysicalMaterial({color:'#080a0b',roughness:.36,metalness:.06,clearcoat:.45}));
+ const lowerLip=new THREE.Mesh(new THREE.BoxGeometry(boardW,.035,boardD),new THREE.MeshPhysicalMaterial({color:'#080a0b',roughness:.36,metalness:.06,clearcoat:.45}));
  lowerLip.position.y=-boardH*.43;lowerLip.castShadow=true;roofSign.add(lowerLip);
  let signMaterial;
  if(typeof document!=='undefined'&&document.createElement){
@@ -52,9 +52,9 @@ export function createPlayerCarRenderer(scene){
   // Slim gold accent under the brand, still printed directly on the black board.
   sg.strokeStyle='#d9b66f';sg.lineWidth=6;sg.beginPath();sg.moveTo(330,354);sg.quadraticCurveTo(650,378,970,354);sg.stroke();
   // Tall learner panel starts near the top edge and is inset well inside the sign perimeter.
-  sg.fillStyle='#154caa';sg.fillRect(1300,18,300,384);
-  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1310,28,280,364);
-  sg.fillStyle='#fff';sg.font='bold 252px Arial, sans-serif';sg.fillText('L',1450,190);
+  sg.fillStyle='#154caa';sg.fillRect(1300,8,300,404);
+  sg.strokeStyle='#fff';sg.lineWidth=9;sg.strokeRect(1310,18,280,384);
+  sg.fillStyle='#fff';sg.font='bold 292px Arial, sans-serif';sg.fillText('L',1450,180);
   sg.fillStyle='#fff';sg.fillRect(1300,300,300,102);
   sg.fillStyle='#c92e32';sg.font='bold 42px Arial, sans-serif';sg.fillText('PRÁCTICAS',1450,351);
   const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=4;
@@ -109,7 +109,7 @@ export function createPlayerCarRenderer(scene){
   const sx=1.81/sourceSize.x,sy=1.44/sourceSize.y,sz=4.60/sourceSize.z;
   const fit=new THREE.Matrix4().set(
    -sx,0,0,sx*sourceCentre.x,
-   0,sy,0,.795-sy*sourceCentre.y,
+   0,sy,0,.745-sy*sourceCentre.y,
    0,0,-sz,-sz*sourceCentre.z,
    0,0,0,1
   );
